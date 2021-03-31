@@ -224,7 +224,7 @@ class XMLUploadHandler(BaseHandler):
                             mappedModule=False
                             while True:
                                 nextLastTouched=set()
-                                for m3 in lastTouched:                                    
+                                for m3 in lastTouched:
                                     if m3 not in isoModules:
                                         continue
                                     if m2 in isoModules[m3]:
@@ -529,13 +529,13 @@ class CHITViewHandler(BaseHandler):
                         if not has_error:
                             status=Status()
                             if not condition.check_conditions(allVariables, allSets, status):
-                               validSurvey=False 
+                               validSurvey=False
                     if validSurvey:
                         #survey is valid - mark responses with 1 (valid submission)
                         #print("VALID SURVEY")
                         self.db.cresponses.update({'hitid' : chit.hitid, 'workerid':workerid},{'$set' : {'submitStatus' : 1}},multi=True)
                         completed_chit_info = self.chit_controller.add_completed_hit(chit=chit, worker_id=workerid)
-                    else: 
+                    else:
                         #survey is invalid - mark responses with 2 (invalid submission)
                         #print("INVALID SURVEY")
                         self.db.cresponses.update({'hitid' : chit.hitid, 'workerid':workerid},{'$set' : {'submitStatus' : 2}},multi=True)
@@ -555,9 +555,11 @@ class CHITViewHandler(BaseHandler):
                                       "num_tasks" : len(chit.tasks)})
             else:
                 #check if this worker already had an invalid hit
-                badWorkers=self.cresponse_controller.get_workers_with_completed_hits_validation_notpassed()
-                if workerid in badWorkers:
-                    self.logging.info('no next hit')
+                # badWorkers=self.cresponse_controller.get_workers_with_completed_hits_validation_notpassed(workerid)
+                # if workerid in badWorkers:
+                self.logging.info('Checking if workerid %s has invalid hits' % workerid)
+                if self.cresponse_controller.did_worker_completed_hits_validation_notpassed(workerid):
+                    self.logging.info('no next hit because workerid %s did not pass validation' % workerid)
                     #self.clear_cookie('workerid')
                     self.return_json({'no_hits' : True})
                 else:
@@ -725,7 +727,7 @@ class CSVDownloadHandler(BaseHandler):
         question_responses_invalid_csvwriter = csv.writer(question_responses_invalid_output, delimiter='\t')
         self.cresponse_controller.write_question_responses_to_csv(question_responses_invalid_csvwriter, completed_workers=completed_workers_invalid)
 
-        
+
         zip_name = "data.zip"
         f = BytesIO()
         with ZipFile(f, "w") as zf:

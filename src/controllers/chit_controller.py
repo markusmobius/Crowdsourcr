@@ -57,6 +57,7 @@ class CHITController(object):
     def get_chit_ids(self) :
         ds = self.db.chits.find({}, {'hitid' : True})
         return [d['hitid'] for d in ds]
+
     def get_agg_hit_info(self):
         completed_hits_mr = self.db.chits.map_reduce(self.sum_map, self.sum_reduce, "chit_mapreducesum_results")
         num_completed_hits = completed_hits_mr.find_one()
@@ -75,6 +76,7 @@ class CHITController(object):
                 'num_pending_extra_assignments' : num_pending_extra_assignments['value'] if num_pending_extra_assignments else 0,
                 'num_hits' : num_total_hits,
                 'num_tasks' : num_tasks['value'] if num_tasks else 0}
+
     def add_completed_hit(self,chit=None, worker_id=None):
         hit_info = {'worker_id' : worker_id,
                     'turk_verify_code' : uuid.uuid4().hex[:16]}
@@ -85,7 +87,10 @@ class CHITController(object):
 
     def add_completed_hit_validation_notpassed(self,chit=None, worker_id=None):
         d = self.db.chits.find_one({'hitid' : chit.hitid})
-        hit_info = {'worker_id' : worker_id, 'turk_verify_code' : uuid.uuid4().hex[:16]}
+        hit_info = {
+            'worker_id' : worker_id,
+            'turk_verify_code' : uuid.uuid4().hex[:16],
+        }
         if d["num_completed_hits_validation_notpassed"] < d["invalidRetries"]:
             self.db.chits.update(
                 {'hitid' : chit.hitid},
@@ -99,6 +104,13 @@ class CHITController(object):
                              {'$push' : {'completed_hits_validation_notpassed' : hit_info},
                              '$inc' : {'num_completed_hits_validation_notpassed' : 1}
                              })
+
+        # Add workerid to list of invalid workers
+        self.db.invalid_workers.insert({
+            'workerid': worker_id,
+            'hitid': chit.hitid,
+            'timestamp': datetime.datetime.utcnow()
+        })
         return hit_info
 
     def convert_pending_to_extra(self):

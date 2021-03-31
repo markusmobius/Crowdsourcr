@@ -10,34 +10,48 @@ class CResponseController(object):
         self.db = db
         #self.db.cresponses.ensure_index([('taskid', 1), ('workerid', 1)],
         #                                unique=True)
+
     def create(self, d):
         cresponse = CResponse.deserialize(d)
         self.db.cresponses.insert(cresponse.serialize())
         return cresponse
+
     def append_completed_task_info(self, **d) :
         d['num_completed_tasks'] = self.db.cresponses.count_documents({'submitStatus':1})
         d['num_inprocess_tasks'] = self.db.cresponses.count_documents({'submitStatus':0})
         return d
+
     def get_reponse_info_by_worker(self, workerid):
         d = self.db.cresponses.find({'workerid' : workerid})
         return {'count' : len(d) }
+
     def get_hits_for_worker(self, workerid):
         d = self.db.cresponses.find({'workerid' : workerid}, {'hitid' : 1})
         return [r['hitid'] for r in d]
+
     def get_hits_for_worker_with_invalids(self, workerid):
         d = self.db.cresponses.find({'workerid' : workerid}, {'hitid' : 1})
         return [r['hitid'] for r in d]
-    def write_response_to_csv(self, csvwriter, completed_workers=[]) :
+
+    def did_worker_completed_hits_validation_notpassed(self, workerid):
+        d = self.db.invalid_workers.find({'workerid' : workerid.upper()})
+        rc = [r['workerid'] for r in d]
+        return rc
+        # return not d
+
+    def write_response_to_csv(self, csvwriter, completed_workers=[]):
         for d in self.db.cresponses.find() :
             if d['workerid'] in completed_workers :
                 csvwriter.writerow([d['hitid'], d['taskid'], d['workerid'], str(d['submitted']),
                                     tornado.escape.json_encode(d['response'])])
-    def write_task_submission_times_to_csv(self, csvwriter, completed_workers=[]) :
+
+    def write_task_submission_times_to_csv(self, csvwriter, completed_workers=[]):
         csvwriter.writerow(['hitid', 'taskid', 'workerid', 'submitted_at'])
         #for d in self.db.cresponses.find().sort("submitted",pymongo.ASCENDING) :
         for d in self.db.cresponses.find() :
             if d['workerid'] in completed_workers :
                 csvwriter.writerow([d['hitid'], d['taskid'], d['workerid'], str(d['submitted'])])
+
     def write_question_responses_to_csv(self, csvwriter, completed_workers=[]) :
         csvwriter.writerow(['hitid', 'taskid', 'workerid', 'module', 'varname', 'response'])
         #for d in self.db.cresponses.find().sort("submitted",pymongo.ASCENDING) :
