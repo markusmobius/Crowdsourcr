@@ -52,6 +52,8 @@ class Question(object) :
            return CategoricalQuestion.deserialize(d)
         if d['valuetype']=="eventlistener":
            return EventListenerQuestion.deserialize(d)
+        if d['valuetype']=="resizewindow":
+           return ResizeWindowQuestion.deserialize(d)
         if d['valuetype']=="numeric":
            return NumericQuestion.deserialize(d)
         if d['valuetype']=="text":
@@ -141,6 +143,8 @@ class Question(object) :
            return CategoricalQuestion.parse_content_from_xml(question_content)
         if question_type=="eventlistener":
             return EventListenerQuestion.parse_content_from_xml(question_content)
+        if question_type=="resizewindow":
+            return ResizeWindowQuestion.parse_content_from_xml(question_content)
         if question_type=="numeric":
            return NumericQuestion.parse_content_from_xml(question_content)
         if question_type=="text":
@@ -186,7 +190,15 @@ class NumericQuestion(AbstractQuestion):
             return True
         except ValueError :
             return False
-    
+
+class ResizeWindowQuestion(AbstractQuestion):
+    typeName = 'eventlistener'
+    @staticmethod
+    def parse_content_from_xml(question_content=None):
+        return []
+    def valid_response(self, response):
+        return response.get('response', False)
+
 class EventListenerQuestion(AbstractQuestion):
     typeName = 'eventlistener'
     @staticmethod

@@ -307,6 +307,9 @@ var Question = Model.extend({
           case 'eventlistener':
               new_question = new EventListenerQuestion(el, question);
               break;
+          case 'resizewindow':
+              new_question = new ResizeWindowQuestion(el, question);
+              break;
 	      case 'text':
 	          new_question = new TextQuestion(el, question);
 	          break;
@@ -499,6 +502,26 @@ var NumericQuestion = Question.extend({
     },
     response : function() {
 	      return this.el.find('input:first').val();
+    }
+});
+
+var ResizeWindowQuestion = Question.extend({
+    constructor : function(el, question) {
+        this.el = $(el);
+    },
+    resizeWindow : function(e) {
+        document.querySelector("body > div.content-main > div.clear-header.splitscreen-left").style.width = e.detail.left;
+        document.querySelector("body > div.content-main > div.clear-header.splitscreen-right.border-kludge").style.width = e.detail.right;
+    },
+    renderDisplay : function() {
+        this.el.empty();
+        window.addEventListener("ResizeWindow", (e) => this.resizeWindow(e));
+    },
+    validate : function () {
+        return true;
+    },
+    response : function() {
+	    return "true";
     }
 });
 
