@@ -304,6 +304,12 @@ var Question = Model.extend({
 	      case 'categorical':
 	    	  new_question = new CategoricalQuestion(el, question);
 	          break;
+          case 'eventlistener':
+              new_question = new EventListenerQuestion(el, question);
+              break;
+          case 'resizewindow':
+              new_question = new ResizeWindowQuestion(el, question);
+              break;
 	      case 'text':
 	          new_question = new TextQuestion(el, question);
 	          break;
@@ -496,6 +502,46 @@ var NumericQuestion = Question.extend({
     },
     response : function() {
 	      return this.el.find('input:first').val();
+    }
+});
+
+var ResizeWindowQuestion = Question.extend({
+    constructor : function(el, question) {
+        this.el = $(el);
+    },
+    resizeWindow : function(e) {
+        document.querySelector("body > div.content-main > div.clear-header.splitscreen-left").style.width = e.detail.left;
+        document.querySelector("body > div.content-main > div.clear-header.splitscreen-right.border-kludge").style.width = e.detail.right;
+    },
+    renderDisplay : function() {
+        this.el.empty();
+        window.addEventListener("ResizeWindow", (e) => this.resizeWindow(e));
+    },
+    validate : function () {
+        return true;
+    },
+    response : function() {
+	    return "true";
+    }
+});
+
+var EventListenerQuestion = Question.extend({
+    constructor : function(el, question) {
+        this.el = $(el);
+	      this.display_template = $('#eventlistenerquestion-display-template').html();
+    },
+    renderDisplay : function() {
+        this.el.empty();
+        this.el.html(_.template(this.display_template, this.serializeForDisplay()));
+	    this.renderHelpText();
+        this.el.responseval = "";
+        window.addEventListener(this.fullVarname, (e) => this.el.responseval = JSON.stringify(e.detail));
+    },
+    validate : function () {
+        return this.response()!="";
+    },
+    response : function() {
+	    return this.el.responseval;
     }
 });
 
