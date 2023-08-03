@@ -304,6 +304,9 @@ var Question = Model.extend({
 	      case 'categorical':
 	    	  new_question = new CategoricalQuestion(el, question);
 	          break;
+          case 'eventlistener':
+              new_question = new EventListenerQuestion(el, question);
+              break;
 	      case 'text':
 	          new_question = new TextQuestion(el, question);
 	          break;
@@ -496,6 +499,26 @@ var NumericQuestion = Question.extend({
     },
     response : function() {
 	      return this.el.find('input:first').val();
+    }
+});
+
+var EventListenerQuestion = Question.extend({
+    constructor : function(el, question) {
+        this.el = $(el);
+	      this.display_template = $('#eventlistenerquestion-display-template').html();
+    },
+    renderDisplay : function() {
+        this.el.empty();
+        this.el.html(_.template(this.display_template, this.serializeForDisplay()));
+	    this.renderHelpText();
+        this.el.responseval = "";
+        window.addEventListener(this.fullVarname, (e) => this.el.responseval = JSON.stringify(e.detail));
+    },
+    validate : function () {
+        return this.response()!="";
+    },
+    response : function() {
+	    return this.el.responseval;
     }
 });
 
