@@ -109,7 +109,16 @@ div.header-push {
     height: 60px;
 }
 
-div.splitscreen-full {
+div.splitscreen-left {
+    padding: 0;
+    margin: 0;
+    width: 50%;
+    height: 100%;
+    display: inline-block;
+    float: left;
+}
+
+div.splitscreen-right {
     padding: 0;
     margin: 0;
     width: 50%;
