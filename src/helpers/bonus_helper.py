@@ -1,4 +1,5 @@
 from helpers import jaccard_machine
+import json
 
 class BonusType(object) :
     def __init__(self) :
@@ -56,6 +57,15 @@ def calculate_raw_bonus_info(possible_bonus_points, bonusDetails, moduleVarnameV
                             jaccard=jaccard_machine.getJaccard()
                             if jaccard.compare(response,otherresponse)>0.75:
                                 agreed=agreed+1
+                        elif moduleVarnameValuetype[module][varname]["valuetype"]=="eventlistener":
+                            parsed_response = json.loads(response)
+                            parsed_otherresponse = json.loads(otherresponse)
+                            all_keys_len = len(parsed_response.keys())
+                            matching_values = 0
+                            for key in parsed_response.keys():
+                                if parsed_response[key]==parsed_otherresponse[key]:
+                                    matching_values += 1
+                            agreed = agreed + matching_values/all_keys_len
                         else:
                             if response==otherresponse:
                                 agreed=agreed+1
