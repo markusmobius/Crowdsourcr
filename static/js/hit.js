@@ -1,243 +1,240 @@
-/*global $ jQuery _*/
+"use strict";
 
-$(onLoad);
+const $id = (id) => document.getElementById(id);
+const $q = (selector) => document.querySelector(selector);
 
-function getAdminTask() {
-    var hash = $(window.location).attr('hash');
-    var prefix = '#task=';
-    if (hash.slice(0, prefix.length) === prefix) {
-        return hash.slice(prefix.length);
-    } else {
-        return undefined;
-    }
+function setVisible(el, visible) {
+    if (el) el.hidden = !visible;
 }
 
-var haveUsedForcedHit = false;
+function getAdminTask() {
+    const prefix = '#task=';
+    return window.location.hash.startsWith(prefix) ? window.location.hash.slice(prefix.length) : undefined;
+}
+
+let haveUsedForcedHit = false;
 function getForcedHit() {
     if (haveUsedForcedHit) return undefined;
     haveUsedForcedHit = true;
-    var hash = $(window.location).attr('hash');
-    var prefix = '#id=';
-    if (hash.slice(0, prefix.length) === prefix) {
-        return hash.slice(prefix.length);
+    const prefix = '#id=';
+    return window.location.hash.startsWith(prefix) ? window.location.hash.slice(prefix.length) : undefined;
+}
+
+function scrollModules(toBottom) {
+    const div = $id('hit-modules-scroll');
+    div.scrollTo({ top: toBottom ? div.scrollHeight : 0, behavior: 'smooth' });
+}
+
+async function ping() {
+    try {
+        await Api.post('/worker/ping', {});
+        setVisible($id('ping-error'), false);
+    } catch (e) {
+        if ($id('ping-error').hidden) {
+            setVisible($id('ping-error'), true);
+            scrollModules(false);
+        }
+    }
+    setTimeout(ping, 5000);
+}
+
+let currentTypeGroup = null;
+
+function whenContentFrameReady(callback) {
+    const frame = $id('hit-content-iframe');
+    const doc = frame.contentDocument;
+    if (doc && doc.readyState === 'complete' && doc.getElementById('content')) {
+        callback(doc);
     } else {
-        return undefined;
+        frame.addEventListener('load', () => callback(frame.contentDocument), { once: true });
     }
 }
 
-function ping() {
-    $.post('/worker/ping', {}, function(data) {
-        $("#ping-error").hide();
-        setTimeout(ping, 5000);
-    }).fail(function () {
-        if (!$("#ping-error").is(":visible")) {
-          $("#ping-error").show();
-          scrollToTop($("#hit-modules-scroll"));
+// Inserts task HTML into the content frame and runs its inline/external scripts in order,
+// so that functions used by <contentUpdate> are defined in the frame.
+function setTaskContent(doc, html) {
+    const container = doc.getElementById('content');
+    container.innerHTML = html;
+    container.querySelectorAll('script').forEach((oldScript) => {
+        const script = doc.createElement('script');
+        Array.from(oldScript.attributes).forEach((attr) => script.setAttribute(attr.name, attr.value));
+        if (oldScript.src) {
+            script.async = false;
         }
-        setTimeout(ping, 5000);
+        script.textContent = oldScript.textContent;
+        oldScript.replaceWith(script);
     });
 }
-
-function scrollToTop($div) {
-  $div.animate({scrollTop : 0}, 500);
-}
-function scrollToBottom($div) {
-  $div.animate({scrollTop : $div[0].scrollHeight}, 500);
-}
-
-var currentTypeGroup = null;
 
 function showWithData(task, modules) {
-    $('.content-main').show();
-    $('#login-panel').hide();
-    $("#hit-content-iframe").ready(function(){
-        var iframe=document.getElementById('hit-content-iframe').contentWindow.$("#content");
-        iframe.empty();
-        iframe.append(task.content);
+    setVisible($q('.content-main'), true);
+    setVisible($id('login-panel'), false);
+    whenContentFrameReady((doc) => {
+        setTaskContent(doc, task.content);
         currentTypeGroup = new CTypeGroup();
-        $('#hit-modules').empty();
-        for (var i = 0; i < task.modules.length; i++){
-            var dest = $('<div/>').appendTo($('#hit-modules'));
-            registerModule(i, modules[task.modules[i]], dest);
-        }    
+        const holder = $id('hit-modules');
+        holder.replaceChildren();
+        task.modules.forEach((name, i) => {
+            const li = document.createElement('li');
+            const moduleContainer = document.createElement('div');
+            li.append(moduleContainer);
+            holder.append(li);
+            const module = new CType(moduleContainer, currentTypeGroup, modules[name]);
+            module.renderDisplay();
+            if (i === 0) {
+                currentTypeGroup.showType(module);
+            }
+        });
     });
 }
 
-var hitLoadingTime = undefined;
-var maxWaitingTime = 45 * 1000;
+let hitLoadingTime = undefined;
 
-function requestNextTask(response) {
+function showError(id, text) {
+    const el = $id(id);
+    if (text !== undefined) el.textContent = text;
+    setVisible(el, true);
+}
+
+async function requestNextTask(response) {
     // Response is from the server indicating whether validation succeeded.
-    $("#next-task-button").attr('disabled', false);
+    $id('next-task-button').disabled = false;
     if (response && response.error) {
-	      switch (response.explanation) {
-	      case 'no_cookies' :
-            $("#next-task-button").attr('disabled', true);
-            $("#other-error").show().text('Your cookies were cleared and you are no longer authenticated. Please reload this page and login with your worker id again.');
-            scrollToTop($("#hit-modules-scroll"));
-	          break;
-	      case 'not_logged_in' :
-            $("#next-task-button").attr('disabled', true);
-            $("#other-error").show().text('You are not logged in. Please reload this page and login with your worker id again.');
-            scrollToTop($("#hit-modules-scroll"));
-	          break;
-	      case 'invalid_response' :
-            $("#validation-error").show();
-            scrollToBottom($("#hit-modules-scroll"));
-            break;
-        default :
-            $('#unknown-error').show();
-            scrollToBottom($("#hit-modules-scroll"));
-            break;
-	      };
-	      return;
+        switch (response.explanation) {
+            case 'no_cookies':
+                $id('next-task-button').disabled = true;
+                showError('other-error', 'Your cookies were cleared and you are no longer authenticated. Please reload this page and login with your worker id again.');
+                scrollModules(false);
+                break;
+            case 'not_logged_in':
+                $id('next-task-button').disabled = true;
+                showError('other-error', 'You are not logged in. Please reload this page and login with your worker id again.');
+                scrollModules(false);
+                break;
+            case 'invalid_response':
+                showError('validation-error');
+                scrollModules(true);
+                break;
+            default:
+                showError('unknown-error');
+                scrollModules(true);
+                break;
+        }
+        return;
     }
 
     if (hitLoadingTime === undefined) {
-	      hitLoadingTime = Date.now();
+        hitLoadingTime = Date.now();
     }
-    if (getAdminTask() !== undefined) {
-        $('#next-task-button').attr('disabled', true);
-        $('#return-hit').attr('disabled', true);
-        $('#hit-progress').text("Single task view");
-        $.get('/admin/tasks/' + getAdminTask(), function (data) {
-            $('.loading-holder').hide();
-            showWithData(data.task, data.modules);
-        });
+    const adminTask = getAdminTask();
+    if (adminTask !== undefined) {
+        $id('next-task-button').disabled = true;
+        $id('return-hit').disabled = true;
+        $id('hit-progress').textContent = "Single task view";
+        const data = await Api.get('/admin/tasks/' + encodeURIComponent(adminTask));
+        setVisible($q('.loading-holder'), false);
+        showWithData(data.task, data.modules);
         return;
     }
-    var getData = {};
-    var forcedId = getForcedHit();
+    const postData = {};
+    const forcedId = getForcedHit();
     if (forcedId !== undefined) {
-        getData['force'] = true;
-        getData['hitid'] = forcedId;
-        getData['workerid'] = $('#login-panel').find('input:first').val();
+        postData.force = true;
+        postData.hitid = forcedId;
+        postData.workerid = $q('#login-panel input').value;
     }
-    $.post('/HIT/view/', getData, function(data) {
-	      $('.loading-holder').hide();
+    const data = await Api.post('/HIT/view/', postData);
+    setVisible($q('.loading-holder'), false);
 
-	      if (data.no_hits) {
-	          $('.content-main').hide();
-	          $('#login-panel').hide();
-	          $('.turk-verify-content').hide();
-	          if (data.unfinished_hits && (Date.now() - hitLoadingTime) < 45000) {
-		            $('.loading-holder').show();
-		            setTimeout(requestNextTask, 5000);
-	          } else {
-		            $('.turk-no-hits').show();
-	          }
-	          return;
-	      }
+    if (data.no_hits) {
+        setVisible($q('.content-main'), false);
+        setVisible($id('login-panel'), false);
+        setVisible($q('.turk-verify-content'), false);
+        if (data.unfinished_hits && (Date.now() - hitLoadingTime) < 45000) {
+            setVisible($q('.loading-holder'), true);
+            setTimeout(requestNextTask, 5000);
+        } else {
+            setVisible($q('.turk-no-hits'), true);
+        }
+        return;
+    }
 
-	      if (data.needs_login) {
-	          if (data.reforce) {
-                haveUsedForcedHit = false;
-            }
-	          $('#login-panel').show();
-            $('#login-panel').find('input').focus();
-	          return;
-	      }
-	      
-	      $('.content-main').show();
-	      $('#login-panel').hide();
+    if (data.needs_login) {
+        if (data.reforce) {
+            haveUsedForcedHit = false;
+        }
+        setVisible($id('login-panel'), true);
+        $q('#login-panel input').focus();
+        return;
+    }
 
-	      if (data.reload_for_first_task) {
-	          requestNextTask();
-	      } else if (data.completed_hit) {
-	          $('.content-main').hide();
-	          $('#login-panel').hide();
-	          $('.turk-verify-content').show().find('.secret-code').html(data.verify_code);
-	      } else {
-            $('#hit-progress').text("You are on task " + (+data.task_num + 1) + " of " + data.num_tasks  + ".");
-            showWithData(data.task, data.modules);
-	      }
-    });
+    setVisible($q('.content-main'), true);
+    setVisible($id('login-panel'), false);
+
+    if (data.reload_for_first_task) {
+        requestNextTask();
+    } else if (data.completed_hit) {
+        setVisible($q('.content-main'), false);
+        setVisible($id('login-panel'), false);
+        setVisible($q('.turk-verify-content'), true);
+        $q('.turk-verify-content .secret-code').textContent = data.verify_code;
+    } else {
+        $id('hit-progress').textContent = "You are on task " + (+data.task_num + 1) + " of " + data.num_tasks + ".";
+        showWithData(data.task, data.modules);
+    }
+}
+
+async function submitTask() {
+    $id('next-task-button').disabled = true;
+    let response;
+    try {
+        response = await Api.post('/HIT/submit/', { data: JSON.stringify(currentTypeGroup.serialize()) });
+    } catch (e) {
+        showError('unknown-error');
+        scrollModules(true);
+        $id('next-task-button').disabled = false;
+        return;
+    }
+    await requestNextTask(response);
 }
 
 function onLoad() {
     ping();
 
-    $('#return-hit').click(function(e) {
-	      e.preventDefault();
-	      if (window.confirm('Are you sure you want to return this HIT? You will lose all of your progress and this HIT will be assigned to another worker.')) {
-	          window.location.href = '/HIT/return';
-	      }
+    $id('return-hit').addEventListener('click', (e) => {
+        e.preventDefault();
+        if (window.confirm('Are you sure you want to return this HIT? You will lose all of your progress and this HIT will be assigned to another worker.')) {
+            window.location.href = '/HIT/return';
+        }
     });
 
-    $('#next-task-button').click(function(evt) {
-	      evt.preventDefault();
-        $("#validation-error").hide();
-        $("#unknown-error").hide();
+    $id('next-task-button').addEventListener('click', (evt) => {
+        evt.preventDefault();
+        setVisible($id('validation-error'), false);
+        setVisible($id('unknown-error'), false);
         if (currentTypeGroup.validate()) {
-	          submitTask(requestNextTask);
+            submitTask();
         } else {
-            var invalidQ = $(".question-invalid");
-            if (invalidQ) {
-                $("#hit-modules-scroll").prop("scrollTop", invalidQ.prop("offsetTop")-16*5);
+            const invalid = $q('.question-invalid');
+            if (invalid) {
+                $id('hit-modules-scroll').scrollTop = invalid.offsetTop - 16 * 5;
             }
         }
     });
 
-    $('#worker-login-submit').click(function(evt) {
-	      evt.preventDefault();
-	      $.post('/worker/login/', {'workerid' : $('#login-panel').find('input:first').val()}, requestNextTask);
+    $id('login-form').addEventListener('submit', async (evt) => {
+        evt.preventDefault();
+        await Api.post('/worker/login/', { workerid: $q('#login-panel input').value });
+        requestNextTask();
     });
 
-    $('body').on('click', function (e) {
-        var target = $(e.target);
-        if (!target.hasClass('popover') && !target.parent().hasClass('popover') && !target.hasClass('help')) {
-            $('.help').each(function() {
-		            $(this).popover('hide');
-            });
+    document.body.addEventListener('click', (e) => {
+        if (!e.target.closest('.popover') && !e.target.classList.contains('help')) {
+            hideAllPopovers();
         }
     });
 
     requestNextTask();
 }
 
-function submitTask(callback) {
-    $("#next-task-button").attr('disabled', true);
-    $.post('/HIT/submit/', {data : JSON.stringify(serializeModules())}, callback)
-     .fail(function () {
-        $('#unknown-error').show();
-        scrollToBottom($("#hit-modules-scroll"));
-        $("#next-task-button").attr('disabled', false);
-     });
-}
-
-function serializeModules() {
-    return currentTypeGroup.serialize();
-}
-
-function registerModule(i, data, dest) {
-    var module_container = $(document.createElement('div'));
-    var module = module_container.CType(currentTypeGroup, data);
-    module.renderDisplay();
-    dest.append($(document.createElement('li')).html(module_container));
-    if (i == 0) {
-        currentTypeGroup.showType(module);
-    }
-}
-
-function showMyImage(fileInput,element) {
-    var files = fileInput.files;
-    for (var i = 0; i < files.length; i++) {           
-        var file = files[i];
-        var imageType = /image.*/;     
-        if (!file.type.match(imageType)) {
-            continue;
-        }           
-        var img=element.parent().parent().find('img')[0]; 
-        img.style.display="";           
-        img.file = file;    
-        var reader = new FileReader();
-        var hiddenElement=element.parent().parent().children('input')[0];
-        reader.onload = (function(aImg,hiddenElement) { 
-            return function(e) { 
-                aImg.src = e.target.result;
-                hiddenElement.value=aImg.src;
-            }; 
-        })(img,hiddenElement);
-        reader.readAsDataURL(file);
-    }    
-}
+document.addEventListener('DOMContentLoaded', onLoad);

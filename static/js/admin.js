@@ -1,427 +1,384 @@
-      var seenEvents = {};
+"use strict";
 
-      $(onReady);
+const $id = (id) => document.getElementById(id);
+const seenEvents = {};
 
-      function nocache() {
-          return "?nocache=" + new Date().getTime();
-      }
-      function onReady() {
-          $('#upload-btn').click(function(evt) {
-              evt.preventDefault();
-              uploadXML();
-          });
-
-
-          $('#admin-begin-run').click(function(evt) {
-              evt.preventDefault();
-              beginRun();
-          });
-
-          $('#admin-end-run').click(function(evt) {
-				evt.preventDefault();
-				$('#admin-end-run').hide();
-				$('#admin-end-run-submitting').show();
-				$.post('/admin/recruit/end/', {}).always(function () {
-					$.get('/admin/info/' + nocache(), function(data) {
-					try {
-						updateStatus(data,false);
-						$('#admin-end-run').show();
-						$('#admin-end-run-submitting').hide();
-						$('#admin-end-run-original').hide();
-						$('#admin-begin-run-original').show();
-						$('#endRunModal').modal('hide');
-					}finally {}});
-				});
-          });
-
-          $('#download-data-btn').click(function(evt) {
-              evt.preventDefault();
-              window.location.href = '/admin/download/';
-          });
-          $('#download-bonusinfo-btn').click(function(evt) {
-              evt.preventDefault();
-              window.location.href = '/admin/bonusinfo/';
-          });
-
-$('#addAdmin').click(function(evt) {
-	  evt.preventDefault();
-	  var new_admin_email = $("#newAdmin").val();
-	  $("#newAdmin").val('');
-	  $.post('/admin/new', {data : JSON.stringify({email : new_admin_email})}, function() {
-	    reloadAdminList();
-	  });
-});
-
-          $('#openEditModalButton').click(function(evt) {
-				$('#editHITparameters').show();
-				$('#editHITparameters-submitting').hide();
-                $('#editHitPayment').val($('#staticHitPayment').val());
-                $('#editBonusPayment').val($('#staticBonusPayment').val());
-				$('#editHitTitle').val($('#staticHitTitle').val());
-				$('#editHitDescription').val($('#staticHitDescription').val());
-				$('#editHitKeywords').val($('#staticHitKeywords').val());
-				$('#editHitLifetime').val($('#staticHitLifetime').val());
-                if ($('#editHitLifetime').val()==""){
-                    $('#editHitLifetime').val(12*3600);
-                }
-                $('#editHitLocales').val($('#staticHitLocales').val());
-                if ($('#editHitLocales').val()==""){
-                    $('#editHitLocales').val("US");
-                }
-				$('#editHitPCapproved').val($('#staticHitPCapproved').val());
-                if ($('#editHitPCapproved').val()==""){
-                    $('#editHitPCapproved').val(95);
-                }
-                $('#editHitMinCompleted').val($('#staticHitMinCompleted').val());
-                if ($('#editHitMinCompleted').val()==""){
-                    $('#editHitMinCompleted').val(100);
-                }
-
-                $('#editCustomQualification').val($('#staticCustomQualification').val());
-                $('#editCustomQualificationMinScore').val($('#staticCustomQualificationMinScore').val());
-
-                $('#editInvalidReplacementIntervalSeconds').val($('#staticInvalidReplacementIntervalSeconds').val());
-                if ($('#editInvalidReplacementIntervalSeconds').val()==""){
-                    $('#editInvalidReplacementIntervalSeconds').val(100);
-                }
-				$('#editHitWarning').hide();
-                $('#editHitServerWarning').hide();
-				$('#beginEditHitModal').modal('show');
-		  });
-
-
-          $('#editHITparameters').click(function(evt) {
-              evt.preventDefault();
-			  var mturk_info = {hitpayment : parseFloat($('#editHitPayment').val()),
-                            title : $('#editHitTitle').val(),
-                            description : $('#editHitDescription').val(),
-                            keywords : $('#editHitKeywords').val(),
-                            bonus : parseFloat($('#editBonusPayment').val()),
-                            lifetime:  $('#editHitLifetime').val(),
-                            locales : $('#editHitLocales').val(),
-                            pcapproved : $('#editHitPCapproved').val(),
-                            mincompleted : $('#editHitMinCompleted').val(),
-                            customQualification: $('#editCustomQualification').val(),
-                            customQualificationMinScore: $('#editCustomQualificationMinScore').val(),
-                            invalidReplacementIntervalSeconds : $('#editInvalidReplacementIntervalSeconds').val(),
-                        };
-			console.log(mturk_info);
-			for (var key in mturk_info) {
-                if (key==="customQualification"){continue;}
-                if (mturk_info.hasOwnProperty(key) && !mturk_info[key]) {
-					$('#editHitWarning').show();
-                  return;
-                }
-            }
-			$('#editHitWarning').hide();
-			$('#editHitServerWarning').hide();
-			$('#editHITparameters').hide();
-			$('#editHITparameters-submitting').show();
-			$.post('/admin/recruit/',{data : JSON.stringify(mturk_info)}, function(data) {
-                    if (data["errors"]){
-                        $('#editHitServerWarning').empty();
-                        for(var i in data["errors"]){
-                            $('#editHitServerWarning').append("<p>"+data["errors"][i]+"</p>")
-                        }
-                        $('#editHITparameters-submitting').hide();
-                        $('#editHITparameters').show();
-                        $('#editHitServerWarning').show();
-                    }
-                    else{
-                        $.get('/admin/info/' + nocache(), function(data) {
-                        try {
-                            updateStatus(data,true);
-                            $('#editHITparameters').show();
-                            $('#editHITparameters-submitting').hide();
-                            $('#beginEditHitModal').modal('hide');
-                        }finally {}});
-                    }
-			});
-          });
-
-
-
-	  // Add the following code if you want the name of the file appear on select
-	  $(".custom-file-input").on("change", function() {
-		var fileName = $(this).val().split("\\").pop();
-		$(this).siblings(".custom-file-label").addClass("selected").html(fileName);
-      });
-
-
-          getStatus(true);
-          getHITs();
-		  reloadAdminList();
-      }
-
-      function getHITs() {
-          $.get('/admin/hits' + nocache(), function (data) {
-              $('#admin-hits').hide();
-              $('#admin-hit-tasks').hide();
-              if (data.ids !== undefined) {
-                  var ids = data.ids.slice();
-                  ids.sort();
-                  var $d = $('#admin-hits-dest');
-                  $d.empty();
-                  var sep = "";
-                  for (var i = 0, hid; hid = ids[i]; i++) {
-                      $d.append(sep);
-                      sep = ", ";
-                      var $a = $('<a href="#"/>').text(hid).attr('hit-id', hid);
-                      (function (hid) {
-                          $a.on("click", function (e) {
-                              e.preventDefault();
-                              showTasks(hid);
-                              return false;
-                          });
-                      })(hid);
-                      $d.append($a);
-                  }
-                  $('#admin-hits').show();
-              }
-          });
-      }
-
-      function beginRun(callback) {
-          $('#admin-begin-run').hide();
-          $('#admin-begin-run-submitting').show();
-          $.post('/admin/recruit/begin', {}, callback).always(function () {
-					$.get('/admin/info/' + nocache(), function(data) {
-					try {
-						updateStatus(data,false);
-						$('#admin-begin-run').show();
-						$('#admin-begin-run-submitting').hide();
-						$('#admin-begin-run-original').hide();
-						$('#admin-end-run-original').show();
-						$('#beginRunModal').modal('hide');
-					}finally {}});
-              });
-      }
-
-      function getStatus(updateTurkInfo) {
-          $.get('/admin/info/' + nocache(), function(data) {
-              try {
-				  updateStatus(data,updateTurkInfo);
-              } finally {
-                  setTimeout(getStatus, 5000);
-              }
-          }).fail(function () {
-              $('#admin-server-info').html('<span class="error">Error updating server information</span>').show();
-              setTimeout(getStatus, 5000);
-          });
-      }
-
-	  function updateStatus(data,updateTurkInfo){
-                  if (data.authed) {
-                      $('#admin-login-info').text('Logged in as ' + data.full_name + ' (' + data.email + ').');
-                      $('#admin-server-info').text('Server is running in '+ data.environment +' mode.');
-                      $('#admin-superadmin').toggle(data.superadmin);
-                      var taskInfo=data.hitinfo.num_hits + ' HITs ('+ data.hitinfo.num_tasks +' tasks) loaded. ' + data.hitinfo.num_completed_hits + ' HITs ('+ data.hitinfo.num_completed_tasks +' tasks) complete. ';
-                      taskInfo=taskInfo+data.hitinfo.num_completed_hits_validation_notpassed +' invalid HITs ';
-                      taskInfo=taskInfo+"("+data.hitinfo.num_extra_assignments+" extra assignments created, "+data.hitinfo.num_pending_extra_assignments+" pending assignments).";
-                      $('#admin-task-info').html(taskInfo);
-                      if (!data.turkinfo || !data.turkbalance || data.hitinfo.num_hits==0) {
-						  $('#openEditModalButton').attr("disabled", false);
-						  if (!data.turkinfo){
-							$('#admin-turk-info').html('MTurk HIT parameters need to be defined.');
-						  }
-						  else{
-							if (!data.turkbalance){
-								$('#admin-turk-info').html('Could not authenticate with MTurk.');
-							}
-							else{
-								$('#admin-turk-info').html('Survey needs to be uploaded.');
-							}
-						  }
-                          $('#admin-begin-run-original').hide();
-                          $('#upload-btn').attr("disabled", false);
-                          $('#upload-btn-title').attr("title", "");
-                      } else {
-                          $('#admin-turk-info').html('MTurk authenticated. Current balance: ' + data.turkbalance);
-                          if (updateTurkInfo) {
-								$('#staticHitPayment').val(data.turkinfo.hitpayment);
-								$('#staticBonusPayment').val(data.turkinfo.bonus);
-								$('#staticHitTitle').val(data.turkinfo.title);
-								$('#staticHitDescription').val(data.turkinfo.description);
-								$('#staticHitKeywords').val(data.turkinfo.keywords);
-								$('#staticHitLifetime').val(data.turkinfo.lifetime);
-								$('#staticHitLocales').val(data.turkinfo.locales);
-								$('#staticHitPCapproved').val(data.turkinfo.pcapproved);
-                                $('#staticHitMinCompleted').val(data.turkinfo.mincompleted);
-                                $('#staticCustomQualification').val(data.turkinfo.customQualification);
-                                $('#staticCustomQualificationMinScore').val(data.turkinfo.customQualificationMinScore);
-                                $('#staticInvalidReplacementIntervalSeconds').val(data.turkinfo.invalidReplacementIntervalSeconds);
-                          }
-                          if (data.turkinfo.running) {
-                              var amazonLink = data.turkinfo.admin_host + "/mturk/manageHIT?HITId=" + data.turkinfo.hitid;
-                              $('#admin-turk-info').html('HIT id:  <a href="' + amazonLink + '" target="_blank">' + data.turkinfo.hitid + '</a>.');
-                              $('#admin-hit-info').show();
-                              $('#admin-hit-info').html('<a href="'+data.turkinfo.preview+'" target="_blank">View HIT</a>.');
-                              $('#admin-begin-run-original').hide();
-                              $('#admin-end-run-original').show();
-                              $('#upload-btn').attr("disabled", true);
-                              $('#upload-btn-title').attr("title", "An experiment is running.");
-                              $('#download-bonusinfo-btn').attr("disabled", true);
-                              $('#download-bonusinfo-btn-title').attr("title", "Stop the experiment to ensure MTurk workers are paid their bonuses.");
-  							              $('#openEditModalButton').attr("disabled", true);
-                          } else {
-                              var amazonLink = data.turkinfo.admin_host + "/mturk/manageHITs";
-                              $('#admin-turk-info').append('<p> Not currently running. <a href="' + amazonLink + '" target="_blank">Manage HITs</a></p>');
-                              $('#admin-hit-info').hide();
-                              $('#admin-end-run-original').hide();
-                              $('#admin-begin-run-original').show();
-                              $('#upload-btn').attr("disabled", false);
-                              $('#upload-btn-title').attr("title", "");
-                              $('#download-bonusinfo-btn').attr("disabled", false);
-                              $('#download-bonusinfo-btn-title').attr("title", "");
-  							              $('#openEditModalButton').attr("disabled", false);
-                              $('#submit-task-info').html("<strong>Projected Costs: $" + (1.2 * data.hitinfo.num_hits * (data.turkinfo.hitpayment + 0.01)).toFixed(2) + " - $" + (1.2 * data.hitinfo.num_hits * (data.turkinfo.hitpayment + data.turkinfo.bonus)).toFixed(2) + "</strong> (incl. MTurk fees) <br>(" + data.hitinfo.num_hits + " HITs with " + data.turkinfo.hitpayment + " reward and up to " + data.turkinfo.bonus + " bonus per HIT) <br> <strong>Available funds in " + data.environment + " mode: $" +  data.turkbalance + "</strong>");
-                          }
-
-                      }
-                      $('#admin-xml-upload').show();
-                      $('#admin-mturk-cred').show();
-                  } else {
-                      if (data.reason === 'not_admin') {
-                          $('#admin-login-info').html('You are not an admin.  Talk to a superadmin to add you to the admins.');
-                      } else if (data.reason === 'no_login') {
-                          // Not authenticated. Just redirect to the login page.
-                          window.location = "/admin/login";
-                      } else {
-                          $('#admin-login-info').html('You cannot see this for some unknown reason.');
-                      }
-                  }
-
-                  var resolvedStatuses = {};
-                  var outstanding = data.hitstatus.outstanding || [];
-                  for (var i = 0; i < outstanding.length; i++) {
-                      resolvedStatuses[outstanding[i]] = 'outstanding';
-                  }
-                  var completed = data.hitstatus.completed || [];
-                  for (var i = 0; i < completed.length; i++) {
-                      resolvedStatuses[completed[i]] = 'completed';
-                  }
-                  $('[hit-id]').each(function () {
-                      var hid = $(this).attr('hit-id');
-                      var status = "unseen";
-                      if (Object.prototype.hasOwnProperty.call(resolvedStatuses, hid)) {
-                          status = resolvedStatuses[hid];
-                      }
-                      var fontweight = 'normal';
-                      var fontstyle = 'normal';
-                      var color = 'orange';
-                      switch (status) {
-                      case "outstanding" :
-                          fontweight = "bold";
-                          color = 'red';
-                          break;
-                      case "completed" :
-                          fontstyle = 'italic';
-                          color = 'green';
-                          break;
-                      case "unseen" :
-                          // fallthrough
-                      default :
-                          break;
-                      }
-                      $(this).css({
-                          'font-weight' : fontweight,
-                          'font-style' : fontstyle,
-                          'color' : color
-                      });
-                  });
-                  var $aed = $('#admin-events-dest');
-                  var events = data.events || [];
-                  var newEvents = false;
-                  for (var i = 0; i < events.length; i++) {
-                      if (!seenEvents.hasOwnProperty(events[i].date)) {
-                          seenEvents[events[i].date] = true;
-                          newEvents = true;
-                          var date = new Date(events[i].date);
-                          var $el = $('<div class="event">');
-                          $el.append($('<div class="event-date">').text(''+date));
-                          $el.append($('<div class="event-text">').text(events[i].event));
-                          $aed.append($el);
-                      }
-                  }
-                  if (newEvents) {
-                      $aed.scrollTop($aed[0].scrollHeight);
-                  }
-	  }
-
-      function showTasks(hid) {
-          var $h = $('#admin-hit-tasks');
-          $h.hide().empty();
-          $.get('/admin/hits/' + hid + nocache(), function (data) {
-              $h.append($('<p/>').text("Tasks for " + hid));
-              var $dest = $('<p/>').appendTo($h);
-              var sep = "";
-              for (var i = 0, tid; tid = data.tasks[i]; i++) {
-                  $dest.append(sep);
-                  sep = ", ";
-                  var $a = $('<a target="_blank"/>').text(tid).attr('href', '/HIT/#task=' + tid);
-                  $dest.append($a);
-              }
-              $h.append($("<p/>").append($("<a/>").text("Show HIT").attr('target', '_blank').attr('href', '/HIT/#id=' + hid)));
-              $h.slideDown();
-          });
-      }
-
-      function uploadXML() {
-          $('#upload-btn').hide();
-          $('#upload-btn-loading').show();
-          $("#xml-upload-error").hide();
-          $("#xml-upload-success").hide();
-          var data = new FormData();
-          data.append('file', $('#xml-upload-file')[0].files[0]);
-          $.ajax({
-              url: '/admin/xmlupload/',
-              data: data,
-              cache: false,
-              contentType: false,
-              processData: false,
-              type: 'POST',
-              success: function(data){
-				  $('#upload-btn').show();
-				  $('#upload-btn-loading').hide();
-                  if (data.success !== undefined) {
-                      var $succ = $("#xml-upload-success");
-                      $succ.text("Successfully uploaded.")
-                      $succ.fadeIn();
-                      //getStatus();
-                  } else {
-                      var $err = $("#xml-upload-error");
-                      $err.text(data.error);
-                      $err.fadeIn();
-                  }
-                  getHITs();
-              },
-              error: function () {
-				  $('#upload-btn').show();
-				  $('#upload-btn-loading').hide();
-              }
-          });
-      }
-
-function removeAdminHandler(email) {
-  return function (e) {
-    e.preventDefault();
-	  $.post('/admin/remove', {data : JSON.stringify({email : email})}, function () {
-	    reloadAdminList();
-	  });
-  };
+function setVisible(el, visible) {
+    el.hidden = !visible;
 }
 
-function reloadAdminList() {
-  $.get('/admin/all', function(data) {
-	  var adminList = $('#administrator-all-list');
-	  adminList.empty();
-	  for (var i = 0; i < data.length; i++) {
-	    var anchor_holder = $(document.createElement('a')).attr('href', '#').html(data[i]);
-      anchor_holder.on("click", function (e) { e.preventDefault(); });
-	    var remove_link = $(document.createElement('a')).attr('href', '#').html('&times;');
-	    remove_link.on("click", removeAdminHandler(data[i]));
-	    anchor_holder.append(" ").append(remove_link);
-      adminList.append($(document.createElement('li')).addClass('list-group-item').append(anchor_holder));
-	  }
-  });
+function modal(id) {
+    return bootstrap.Modal.getOrCreateInstance($id(id));
 }
+
+function link(href, text) {
+    const a = document.createElement('a');
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = text;
+    return a;
+}
+
+const MTURK_FIELDS = [
+    // [form field suffix, turkinfo key, default when empty]
+    ['HitPayment', 'hitpayment'],
+    ['BonusPayment', 'bonus'],
+    ['HitTitle', 'title'],
+    ['HitDescription', 'description'],
+    ['HitKeywords', 'keywords'],
+    ['HitLifetime', 'lifetime', 12 * 3600],
+    ['HitLocales', 'locales', 'US'],
+    ['HitPCapproved', 'pcapproved', 95],
+    ['HitMinCompleted', 'mincompleted', 100],
+    ['CustomQualification', 'customQualification'],
+    ['CustomQualificationMinScore', 'customQualificationMinScore', 100],
+    ['InvalidReplacementIntervalSeconds', 'invalidReplacementIntervalSeconds', 600]
+];
+
+async function refreshStatus(updateTurkInfo) {
+    const data = await Api.get('/admin/info/' + Api.nocache());
+    updateStatus(data, updateTurkInfo);
+    return data;
+}
+
+async function runAction(url, buttonId, afterwards) {
+    setVisible($id(buttonId), false);
+    setVisible($id(buttonId + '-submitting'), true);
+    try {
+        await Api.post(url, {});
+    } catch (e) {
+        console.error(e);
+    }
+    try {
+        await refreshStatus(false);
+    } finally {
+        setVisible($id(buttonId), true);
+        setVisible($id(buttonId + '-submitting'), false);
+        afterwards();
+    }
+}
+
+function beginRun() {
+    runAction('/admin/recruit/begin', 'admin-begin-run', () => {
+        setVisible($id('admin-begin-run-original'), false);
+        setVisible($id('admin-end-run-original'), true);
+        modal('beginRunModal').hide();
+    });
+}
+
+function endRun() {
+    runAction('/admin/recruit/end/', 'admin-end-run', () => {
+        setVisible($id('admin-end-run-original'), false);
+        setVisible($id('admin-begin-run-original'), true);
+        modal('endRunModal').hide();
+    });
+}
+
+function openEditModal() {
+    setVisible($id('editHITparameters'), true);
+    setVisible($id('editHITparameters-submitting'), false);
+    MTURK_FIELDS.forEach(([suffix, , fallback]) => {
+        const value = $id('static' + suffix).value;
+        $id('edit' + suffix).value = (value === '' && fallback !== undefined) ? fallback : value;
+    });
+    setVisible($id('editHitWarning'), false);
+    setVisible($id('editHitServerWarning'), false);
+    modal('beginEditHitModal').show();
+}
+
+async function submitHitParameters() {
+    const mturkInfo = {};
+    MTURK_FIELDS.forEach(([suffix, key]) => { mturkInfo[key] = $id('edit' + suffix).value; });
+    mturkInfo.hitpayment = parseFloat(mturkInfo.hitpayment);
+    mturkInfo.bonus = parseFloat(mturkInfo.bonus);
+    for (const key in mturkInfo) {
+        if (key !== 'customQualification' && !mturkInfo[key]) {
+            setVisible($id('editHitWarning'), true);
+            return;
+        }
+    }
+    setVisible($id('editHitWarning'), false);
+    setVisible($id('editHitServerWarning'), false);
+    setVisible($id('editHITparameters'), false);
+    setVisible($id('editHITparameters-submitting'), true);
+    let data;
+    try {
+        data = await Api.post('/admin/recruit/', { data: JSON.stringify(mturkInfo) });
+    } catch (e) {
+        data = { errors: ['Could not save the cHIT parameters (' + e.message + ').'] };
+    }
+    if (data && data.errors) {
+        const warning = $id('editHitServerWarning');
+        warning.replaceChildren(...data.errors.map((err) => {
+            const p = document.createElement('p');
+            p.textContent = err;
+            return p;
+        }));
+        setVisible($id('editHITparameters-submitting'), false);
+        setVisible($id('editHITparameters'), true);
+        setVisible(warning, true);
+        return;
+    }
+    try {
+        await refreshStatus(true);
+    } finally {
+        setVisible($id('editHITparameters'), true);
+        setVisible($id('editHITparameters-submitting'), false);
+        modal('beginEditHitModal').hide();
+    }
+}
+
+async function getStatus(updateTurkInfo) {
+    try {
+        await refreshStatus(updateTurkInfo);
+    } catch (e) {
+        const info = $id('admin-server-info');
+        info.replaceChildren();
+        const span = document.createElement('span');
+        span.className = 'text-danger';
+        span.textContent = 'Error updating server information';
+        info.append(span);
+        setVisible(info, true);
+    }
+    setTimeout(getStatus, 5000);
+}
+
+function setUploadEnabled(enabled, title) {
+    $id('upload-btn').disabled = !enabled;
+    $id('upload-btn').title = title || '';
+}
+
+function updateStatus(data, updateTurkInfo) {
+    if (!data.authed) {
+        if (data.reason === 'not_admin') {
+            $id('admin-login-info').textContent = 'You are not an admin.  Talk to a superadmin to add you to the admins.';
+        } else if (data.reason === 'no_login') {
+            // Not authenticated. Just redirect to the login page.
+            window.location = "/admin/login";
+        } else {
+            $id('admin-login-info').textContent = 'You cannot see this for some unknown reason.';
+        }
+        return;
+    }
+    const hitinfo = data.hitinfo;
+    const turkinfo = data.turkinfo;
+    $id('admin-login-info').textContent = 'Logged in as ' + (data.full_name || data.email) + ' (' + data.email + ').';
+    $id('admin-server-info').textContent = 'Server is running in ' + data.environment + ' mode.';
+    setVisible($id('admin-superadmin'), Boolean(data.superadmin));
+    $id('admin-task-info').textContent = hitinfo.num_hits + ' HITs (' + hitinfo.num_tasks + ' tasks) loaded. ' +
+        hitinfo.num_completed_hits + ' HITs (' + hitinfo.num_completed_tasks + ' tasks) complete. ' +
+        hitinfo.num_completed_hits_validation_notpassed + ' invalid HITs ' +
+        '(' + hitinfo.num_extra_assignments + ' extra assignments created, ' + hitinfo.num_pending_extra_assignments + ' pending assignments).';
+
+    const turkInfoEl = $id('admin-turk-info');
+    if (!turkinfo || !data.turkbalance || hitinfo.num_hits == 0) {
+        $id('openEditModalButton').disabled = false;
+        if (!turkinfo) {
+            turkInfoEl.textContent = 'MTurk HIT parameters need to be defined.';
+        } else if (!data.turkbalance) {
+            turkInfoEl.textContent = 'Could not authenticate with MTurk.';
+        } else {
+            turkInfoEl.textContent = 'Survey needs to be uploaded.';
+        }
+        setVisible($id('admin-begin-run-original'), false);
+        setUploadEnabled(true);
+    } else {
+        turkInfoEl.textContent = 'MTurk authenticated. Current balance: ' + data.turkbalance;
+        if (updateTurkInfo) {
+            MTURK_FIELDS.forEach(([suffix, key]) => {
+                const value = turkinfo[key];
+                $id('static' + suffix).value = value === undefined || value === null ? '' : value;
+            });
+        }
+        const bonusButton = $id('download-bonusinfo-btn');
+        if (turkinfo.running) {
+            const amazonLink = turkinfo.admin_host + "/mturk/manageHIT?HITId=" + encodeURIComponent(turkinfo.hitid);
+            turkInfoEl.replaceChildren('HIT id:  ', link(amazonLink, turkinfo.hitid), '.');
+            setVisible($id('admin-hit-info'), true);
+            $id('admin-hit-info').replaceChildren(link(turkinfo.preview, 'View HIT'), '.');
+            setVisible($id('admin-begin-run-original'), false);
+            setVisible($id('admin-end-run-original'), true);
+            setUploadEnabled(false, "An experiment is running.");
+            bonusButton.disabled = true;
+            bonusButton.title = "Stop the experiment to ensure MTurk workers are paid their bonuses.";
+            $id('openEditModalButton').disabled = true;
+        } else {
+            const p = document.createElement('p');
+            p.append(' Not currently running. ', link(turkinfo.admin_host + "/mturk/manageHITs", 'Manage HITs'));
+            turkInfoEl.append(p);
+            setVisible($id('admin-hit-info'), false);
+            setVisible($id('admin-end-run-original'), false);
+            setVisible($id('admin-begin-run-original'), true);
+            setUploadEnabled(true);
+            bonusButton.disabled = false;
+            bonusButton.title = "";
+            $id('openEditModalButton').disabled = false;
+            const strong = (text) => {
+                const s = document.createElement('strong');
+                s.textContent = text;
+                return s;
+            };
+            $id('submit-task-info').replaceChildren(
+                strong("Projected Costs: $" + (1.2 * hitinfo.num_hits * (turkinfo.hitpayment + 0.01)).toFixed(2) + " - $" + (1.2 * hitinfo.num_hits * (turkinfo.hitpayment + turkinfo.bonus)).toFixed(2)),
+                " (incl. MTurk fees) ", document.createElement('br'),
+                "(" + hitinfo.num_hits + " HITs with " + turkinfo.hitpayment + " reward and up to " + turkinfo.bonus + " bonus per HIT) ", document.createElement('br'),
+                strong("Available funds in " + data.environment + " mode: $" + data.turkbalance));
+        }
+    }
+
+    const resolvedStatuses = {};
+    (data.hitstatus.outstanding || []).forEach((hid) => { resolvedStatuses[hid] = 'outstanding'; });
+    (data.hitstatus.completed || []).forEach((hid) => { resolvedStatuses[hid] = 'completed'; });
+    document.querySelectorAll('[data-hit-id]').forEach((el) => {
+        const status = Object.prototype.hasOwnProperty.call(resolvedStatuses, el.dataset.hitId) ? resolvedStatuses[el.dataset.hitId] : 'unseen';
+        el.style.fontWeight = status === 'outstanding' ? 'bold' : 'normal';
+        el.style.fontStyle = status === 'completed' ? 'italic' : 'normal';
+        el.style.color = status === 'outstanding' ? 'red' : (status === 'completed' ? 'green' : 'orange');
+    });
+
+    const eventsEl = $id('admin-events-dest');
+    let newEvents = false;
+    (data.events || []).forEach((event) => {
+        if (!Object.prototype.hasOwnProperty.call(seenEvents, event.date)) {
+            seenEvents[event.date] = true;
+            newEvents = true;
+            const row = document.createElement('div');
+            row.className = 'event';
+            const date = document.createElement('div');
+            date.className = 'event-date';
+            date.textContent = String(new Date(event.date));
+            const text = document.createElement('div');
+            text.className = 'event-text';
+            text.textContent = event.event;
+            row.append(date, text);
+            eventsEl.append(row);
+        }
+    });
+    if (newEvents) {
+        eventsEl.scrollTop = eventsEl.scrollHeight;
+    }
+}
+
+function joinLinks(container, items, makeLink) {
+    items.forEach((item, i) => {
+        if (i > 0) container.append(', ');
+        container.append(makeLink(item));
+    });
+}
+
+async function getHITs() {
+    const data = await Api.get('/admin/hits' + Api.nocache());
+    setVisible($id('admin-hits'), false);
+    setVisible($id('admin-hit-tasks'), false);
+    if (data.ids !== undefined) {
+        const dest = $id('admin-hits-dest');
+        dest.replaceChildren();
+        joinLinks(dest, data.ids.slice().sort(), (hid) => {
+            const a = document.createElement('a');
+            a.href = '#';
+            a.textContent = hid;
+            a.dataset.hitId = hid;
+            a.addEventListener('click', (e) => {
+                e.preventDefault();
+                showTasks(hid);
+            });
+            return a;
+        });
+        setVisible($id('admin-hits'), true);
+    }
+}
+
+async function showTasks(hid) {
+    const holder = $id('admin-hit-tasks');
+    setVisible(holder, false);
+    holder.replaceChildren();
+    const data = await Api.get('/admin/hits/' + encodeURIComponent(hid) + Api.nocache());
+    const title = document.createElement('p');
+    title.textContent = "Tasks for " + hid;
+    const tasks = document.createElement('p');
+    joinLinks(tasks, data.tasks, (tid) => link('/HIT/#task=' + encodeURIComponent(tid), tid));
+    const showHit = document.createElement('p');
+    showHit.append(link('/HIT/#id=' + encodeURIComponent(hid), 'Show HIT'));
+    holder.append(title, tasks, showHit);
+    setVisible(holder, true);
+}
+
+async function uploadXML() {
+    setVisible($id('upload-btn'), false);
+    setVisible($id('upload-btn-loading'), true);
+    setVisible($id('xml-upload-error'), false);
+    setVisible($id('xml-upload-success'), false);
+    const file = $id('xml-upload-file').files[0];
+    const data = new FormData();
+    if (file) {
+        data.append('file', file);
+    }
+    let result;
+    try {
+        result = await Api.post('/admin/xmlupload/', data);
+    } catch (e) {
+        result = { error: 'Upload failed (' + e.message + ').' };
+    }
+    setVisible($id('upload-btn'), true);
+    setVisible($id('upload-btn-loading'), false);
+    if (result && result.success !== undefined) {
+        $id('xml-upload-success').textContent = "Successfully uploaded.";
+        setVisible($id('xml-upload-success'), true);
+    } else {
+        $id('xml-upload-error').textContent = result ? result.error : 'Upload failed.';
+        setVisible($id('xml-upload-error'), true);
+    }
+    getHITs();
+}
+
+async function reloadAdminList() {
+    let admins;
+    try {
+        admins = await Api.get('/admin/all');
+    } catch (e) {
+        return; // only superadmins may list admins
+    }
+    const list = $id('administrator-all-list');
+    list.replaceChildren(...admins.map((email) => {
+        const li = document.createElement('li');
+        li.className = 'list-group-item d-flex justify-content-between align-items-center';
+        const name = document.createElement('span');
+        name.textContent = email;
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'btn-close';
+        remove.setAttribute('aria-label', 'Remove ' + email);
+        remove.addEventListener('click', async () => {
+            await Api.post('/admin/remove', { data: JSON.stringify({ email: email }) });
+            reloadAdminList();
+        });
+        li.append(name, remove);
+        return li;
+    }));
+}
+
+function onReady() {
+    $id('upload-btn').addEventListener('click', (e) => { e.preventDefault(); uploadXML(); });
+    $id('admin-begin-run').addEventListener('click', (e) => { e.preventDefault(); beginRun(); });
+    $id('admin-end-run').addEventListener('click', (e) => { e.preventDefault(); endRun(); });
+    $id('download-data-btn').addEventListener('click', () => { window.location.href = '/admin/download/'; });
+    $id('download-bonusinfo-btn').addEventListener('click', () => { window.location.href = '/admin/bonusinfo/'; });
+    $id('openEditModalButton').addEventListener('click', openEditModal);
+    $id('editHITparameters').addEventListener('click', (e) => { e.preventDefault(); submitHitParameters(); });
+    $id('addAdminForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = $id('newAdmin').value.trim();
+        $id('newAdmin').value = '';
+        if (email) {
+            await Api.post('/admin/new', { data: JSON.stringify({ email: email }) });
+            reloadAdminList();
+        }
+    });
+
+    getStatus(true);
+    getHITs().catch(() => {});
+    reloadAdminList();
+}
+
+document.addEventListener('DOMContentLoaded', onReady);

@@ -1,469 +1,368 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html lang="en">
   <head>
-    <meta charset="utf-8" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Crowdsourcr 2.3 administration</title>
-    <link rel="stylesheet" href="/static/css/bootstrap.min.css" type="text/css" />	
-	<link rel="stylesheet" href="/static/css/custom.css">
-    <script src="/static/js/jquery-3.4.1.min.js"></script>
-    <script src="/static/js/bootstrap.min.js"></script>	
-    <script type="text/javascript" src="/static/js/autoexpand.js"></script>
-    <script type="text/javascript" src="/static/js/admin.js?version=2021_03_26"></script>			
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<meta name="docsearch:language" content="en">
-	<meta http-equiv="Cache-control" content="no-cache">	
+    <link rel="stylesheet" href="/static/css/bootstrap.min.css?version=5.3.9">
+    <link rel="stylesheet" href="/static/css/custom.css?version=2026_12_16b">
+    <script src="/static/js/bootstrap.bundle.min.js?version=5.3.9" defer></script>
+    <script src="/static/js/api.js?version=2026_12_16b" defer></script>
+    <script src="/static/js/admin.js?version=2026_12_16b" defer></script>
+    <style>
+      [hidden] { display: none !important; }
+    </style>
   </head>
-  <body data-spy="scroll" data-target="#bd-toc-nav" data-offset="60">
-    <nav class="navbar navbar-light navbar-expand-lg bg-light fixed-top bd-navbar" id="navbar-main">
-	<button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbar-menu" aria-controls="navbar-menu" aria-expanded="false" aria-label="Toggle navigation">
-		<span class="navbar-toggler-icon"></span>
-	</button>
-	<div id="navbar-menu" class="collapse navbar-collapse">
-		<ul id="navbar-main-elements" class="navbar-nav mr-auto">
-			<li class="nav-item">
-			<a class="nav-link" href="#">Crowdsourcr 2.3 Administration</a>
-			</li>       
-			<li class="nav-item ">
-			<a class="nav-link" href="/doc">Documentation</a>
-			</li>    				
-		</ul>
-		<ul id="navbar-main-elements" class="navbar-nav ml-auto">
-			<li class="nav-item ">
-			<a class="nav-link" href="/admin/logout">Logout</a>
-			</li>    
-		</ul>
-	</div>		
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light fixed-top" id="navbar-main">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="#">Crowdsourcr 2.3 Administration</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar-menu" aria-controls="navbar-menu" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div id="navbar-menu" class="collapse navbar-collapse">
+          <ul class="navbar-nav me-auto">
+            <li class="nav-item"><a class="nav-link" href="/doc">Documentation</a></li>
+          </ul>
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item"><a class="nav-link" href="/admin/logout">Logout</a></li>
+          </ul>
+        </div>
+      </div>
     </nav>
 
 <div class="container">
-<div class="row">
-  <div class="col-md-2 mb-3">
-        <ul class="nav flex-column navbar-nav mr-auto" id="myTab" role="tablist">
-  <li class="nav-item">
-    <a class="nav-link active" id="home-tab" data-toggle="tab" href="#status" role="tab" aria-controls="status" aria-selected="true">Crowdsourcr Status</a>
-  </li>
-  <li class="nav-item">
-    <a class="nav-link" id="profile-tab" data-toggle="tab" href="#survey" role="tab" aria-controls="survey" aria-selected="false">Survey tasks</a>
-  </li>
-  <li class="nav-item">
-    <a class="nav-link" id="contact-tab" data-toggle="tab" href="#turk" role="tab" aria-controls="turk" aria-selected="false">cHIT parameters</a>
-  </li>
-  </ul>
-</div>
-<div class="col-md-10">
-<div class="tab-content" id="adminContent">
-  <div class="tab-pane show active" id="status" role="tabpanel" aria-labelledby="status-tab">
-				<div class="card">
-					<div class="card-header">
-						Status
-					</div>				
-					<div class="card-body">
-						<p class="card-text">
-							<div id="admin-login-info"></div>
-							<div id="admin-server-info"></div>
-							<div id="admin-superadmin" style="display: none;">You are a superadmin. <a href="#superAdminModal" data-toggle="modal">Administer admins</a></div>
-							<div id="admin-task-info"></div>
-							<div id="admin-turk-info"></div>
-							<div id="admin-hit-info"></div>
-							<div id="admin-is-running" style="display: none;"><strong> MTurk is running !!! </strong></div>
-							<button type="button" class="btn btn-success" data-toggle="modal" data-target="#beginRunModal" id="admin-begin-run-original">Begin Run</button>
-							<button data-toggle="modal" data-target="#endRunModal" id="admin-end-run-original" type="button" class="btn btn-danger" style="display: none;">End Run</button>
-						</p>
-					</div>				
-				</div>			
-				<div class="card" id="admin-events">
-					<div class="card-header">
-						Events
-					</div>				
-					<div class="card-body">
-						<p class="card-text">
-							<div id="admin-events-dest" class="overflow-auto" style="max-height: 6rem"></div>
-						</p>
-					</div>				
-				</div>				
-  </div>
-  <div class="tab-pane" id="survey" role="tabpanel" aria-labelledby="survey-tab">
-				<div class="card">
-					<div class="card-header">
-						Survey
-					</div>				
-					<div class="card-body">
-						<p class="card-text">
-							<div class="form-group">
-								<label>XML Survey File </label>
-								<div class="custom-file">
-								<input type="file" id="xml-upload-file" class="custom-file-input">
-								<label class="custom-file-label" for="xml-upload-file">No file selected</label>
-								</div>		  
-								<div class="alert alert-success" role="alert" id="xml-upload-success" style="display:none">
-								</div>
-								<div class="alert alert-danger" role="alert" id="xml-upload-error"  style="display:none">
-								</div>
-							</div>
-							<div class="btn-group" role="group" aria-label="XML upload control">
-								<button type="button" class="btn btn-success" id="upload-btn">Upload XML</button>
-		<button class="btn btn-success" type="button" id="upload-btn-loading" style="display:none" disabled>
-		<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-		Uploading XML...
-		</button>		
-								<button type="button" class="btn btn-secondary" id="download-data-btn">Download data</button>
-								<button type="button" class="btn btn-secondary" id="download-bonusinfo-btn" >Download bonus</button>												
-							</div>						
-						</p>
-					</div>				
-				</div>				
-				<div class="card" id="admin-hits" style="display:none;">
-					<div class="card-header" style="padding-top: 0.5em;">
-						Uploaded cHITs
-					</div>				
-					<div class="card-body">
-						<p class="card-text">
-							<div id="admin-hits-dest" class="overflow-auto" style="max-height: 5rem"></div>
-							<div id="admin-hit-tasks" class="overflow-auto"></div>
-						</p>
-					</div>				
-				</div>				
-  </div>
-  <div class="tab-pane" id="turk" role="tabpanel" aria-labelledby="turk-tab">
-				<div class="card" id="mturk-parameters">
-					<div class="card-header" style="padding-top: 0.5em;">
-						cHIT Parameters
-					</div>				
-					<div class="card-body" id="admin-mturk-cred-form">
-					    <p class="card-text">Set AWS key and secret in the app_config.py file. Your account information can be found <a target="_blank" href="https://portal.aws.amazon.com/gp/aws/securityCredentials">here.</a></p>
-		
-<div class="container" id="staticHitForm">	
-		
-<div class="form-group row">
-<div class="col-md-3"><label  for="staticHitPayment" class="col-form-label">Payment per cHIT</label></div>
-<div class="col-md-9">		<div class="input-group mb-3">
-		<div class="input-group-prepend">
-		<span class="input-group-text">$</span>
-		</div>
-		<input type="text" id="staticHitPayment" readonly class="form-control-plaintext" aria-label="cHIT payment" placeholder="not yet set">
-		</div></div>
-</div>
-
-<div class="form-group row">
-<div class="col-md-3"><label  for="staticBonusPayment" class="col-form-label">Bonus Payment</label></div>
-<div class="col-md-9">		<div class="input-group mb-3">
-		<div class="input-group-prepend">
-		<span class="input-group-text">$</span>
-		</div>
-		<input type="text" id="staticBonusPayment" readonly class="form-control-plaintext" aria-label="Bonus payment" placeholder="not yet set">
-		</div></div>
-</div>
-
-<div class="form-group row">
-<div class="col-md-3"><label  for="staticHitTitle" class="col-form-label">cHIT title</label></div>
-<div class="col-md-9">
-		<input type="text" id="staticHitTitle" readonly class="form-control-plaintext" aria-label="cHIT title" placeholder="not yet set">
-		</div>
-</div>
-
-<div class="form-group row">
-<div class="col-md-3"><label  for="staticHitDescription" class="col-form-label">cHIT description</label></div>
-<div class="col-md-9">
-		<textarea type="text"  id="staticHitDescription" readonly class="form-control-plaintext" aria-label="cHIT description" placeholder="not yet set"></textarea>
-		</div>
-</div>
-
-<div class="form-group row">
-<div class="col-md-3"><label  for="staticHitKeywords" class="col-form-label">cHIT keywords</label></div>
-<div class="col-md-9">
-		<input type="text" id="staticHitKeywords" readonly class="form-control-plaintext" aria-label="cHIT keywords" placeholder="not yet set">
-		</div>
-</div>
-
-<div class="form-group row">
-	<div class="col-md-3"><label  for="staticHitLifetime" class="col-form-label">Lifetime</label></div>
-	<div class="col-md-9">
-			<input type="text" id="staticHitLifetime" readonly class="form-control-plaintext" aria-label="cHIT lifetime (seconds)" placeholder="not yet set">
-			</div>
-</div>
-
-<div class="form-group row">
-	<div class="col-md-3"><label  for="staticHitLocales" class="col-form-label">Locales</label></div>
-	<div class="col-md-9">
-			<input type="text" id="staticHitLocales" readonly class="form-control-plaintext" aria-label="cHIT locales" placeholder="not yet set">
-			</div>
-</div>
-
-<div class="form-group row">
-	<div class="col-md-3"><label  for="staticHitPCapproved" class="col-form-label">Min. approval</label></div>
-	<div class="col-md-9">
-			<input type="text" id="staticHitPCapproved" readonly class="form-control-plaintext" aria-label="workers min. percent approved" placeholder="not yet set">
-			</div>
-</div>
-
-<div class="form-group row">
-	<div class="col-md-3"><label  for="staticHitMinCompleted" class="col-form-label">Min. completed</label></div>
-	<div class="col-md-9">
-			<input type="text" id="staticHitMinCompleted" readonly class="form-control-plaintext" aria-label="workers min. completed" placeholder="not yet set">
-			</div>
-</div>
-
-<div class="form-group row">
-	<div class="col-md-3"><label  for="staticCustomQualification" class="col-form-label">Custom qualification</label></div>
-	<div class="col-md-9">
-			<input type="text" id="staticCustomQualification" class="form-control-plaintext" aria-label="mturk custom qualification" value="">
-			</div>
-</div>	
-
-
-<div class="form-group row">
-	<div class="col-md-3"><label  for="staticCustomQualificationMinScore" class="col-form-label">Custom qualification min. score</label></div>
-	<div class="col-md-9">
-			<input type="text" id="staticCustomQualificationMinScore" class="form-control-plaintext" aria-label="min score for custom qualification" value="100">
-			</div>
-</div>	
-
-
-<div class="form-group row">
-	<div class="col-md-3"><label  for="staticInvalidReplacementIntervalSeconds" class="col-form-label">Interval (seconds) for replacing invalid assignments</label></div>
-	<div class="col-md-9">
-			<input type="text" id="staticInvalidReplacementIntervalSeconds" class="form-control-plaintext" aria-label="interval for replacing invalid assignments" value="600">
-			<small>Replace invalid assignments after this many seconds.</small>
-			</div>
-</div>	
-
-
-<button type="submit" class="btn btn-success" id="openEditModalButton">Edit cHIT parameters</button>
-
-</div>				
-</div>						
-</div>
-	
-  </div>
-</div>
-</div>
-</div>
-</div>  
-
-<div class="modal fade" id="beginRunModal" tabindex="-1" role="dialog">
-  <div class="modal-dialog" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Begin Amazon Turk Run</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body">
-      	<div id="submit-task-info"></div>
-        <p>Do you want to submit the survey to Amazon Turk?</p>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-success" id="admin-begin-run">Submit to Amazon Turk</button>
-		<button class="btn btn-success" type="button" id="admin-begin-run-submitting" style="display:none" disabled>
-		<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-		Submitting HIT...
-		</button>		
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+  <div class="row">
+    <div class="col-md-2 mb-3">
+      <ul class="nav nav-pills flex-column" id="myTab" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="status-tab" data-bs-toggle="tab" data-bs-target="#status" type="button" role="tab" aria-controls="status" aria-selected="true">Crowdsourcr Status</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="survey-tab" data-bs-toggle="tab" data-bs-target="#survey" type="button" role="tab" aria-controls="survey" aria-selected="false">Survey tasks</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="turk-tab" data-bs-toggle="tab" data-bs-target="#turk" type="button" role="tab" aria-controls="turk" aria-selected="false">cHIT parameters</button>
+        </li>
+      </ul>
+    </div>
+    <div class="col-md-10">
+      <div class="tab-content" id="adminContent">
+        <div class="tab-pane fade show active" id="status" role="tabpanel" aria-labelledby="status-tab">
+          <div class="card mb-3">
+            <div class="card-header">Status</div>
+            <div class="card-body">
+              <div id="admin-login-info"></div>
+              <div id="admin-server-info"></div>
+              <div id="admin-superadmin" hidden>You are a superadmin. <a href="#superAdminModal" data-bs-toggle="modal">Administer admins</a></div>
+              <div id="admin-task-info"></div>
+              <div id="admin-turk-info"></div>
+              <div id="admin-hit-info"></div>
+              <div class="mt-2">
+                <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#beginRunModal" id="admin-begin-run-original">Begin Run</button>
+                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#endRunModal" id="admin-end-run-original" hidden>End Run</button>
+              </div>
+            </div>
+          </div>
+          <div class="card mb-3" id="admin-events">
+            <div class="card-header">Events</div>
+            <div class="card-body">
+              <div id="admin-events-dest" class="overflow-auto" style="max-height: 6rem"></div>
+            </div>
+          </div>
+        </div>
+        <div class="tab-pane fade" id="survey" role="tabpanel" aria-labelledby="survey-tab">
+          <div class="card mb-3">
+            <div class="card-header">Survey</div>
+            <div class="card-body">
+              <div class="mb-3">
+                <label for="xml-upload-file" class="form-label">XML Survey File</label>
+                <input type="file" id="xml-upload-file" class="form-control" accept=".xml,text/xml">
+              </div>
+              <div class="alert alert-success" role="alert" id="xml-upload-success" hidden></div>
+              <div class="alert alert-danger" role="alert" id="xml-upload-error" hidden></div>
+              <div class="btn-group" role="group" aria-label="XML upload control">
+                <button type="button" class="btn btn-success" id="upload-btn">Upload XML</button>
+                <button class="btn btn-success" type="button" id="upload-btn-loading" hidden disabled>
+                  <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                  Uploading XML...
+                </button>
+                <button type="button" class="btn btn-secondary" id="download-data-btn">Download data</button>
+                <button type="button" class="btn btn-secondary" id="download-bonusinfo-btn">Download bonus</button>
+              </div>
+            </div>
+          </div>
+          <div class="card mb-3" id="admin-hits" hidden>
+            <div class="card-header">Uploaded cHITs</div>
+            <div class="card-body">
+              <div id="admin-hits-dest" class="overflow-auto" style="max-height: 5rem"></div>
+              <div id="admin-hit-tasks" class="overflow-auto"></div>
+            </div>
+          </div>
+        </div>
+        <div class="tab-pane fade" id="turk" role="tabpanel" aria-labelledby="turk-tab">
+          <div class="card mb-3" id="mturk-parameters">
+            <div class="card-header">cHIT Parameters</div>
+            <div class="card-body" id="admin-mturk-cred-form">
+              <p class="card-text">Set the AWS key and secret in your config JSON file. Your account information can be found <a target="_blank" rel="noopener" href="https://console.aws.amazon.com/iam/home#/security_credentials">here.</a></p>
+              <div id="staticHitForm">
+        <div class="row mb-3">
+          <label for="staticHitPayment" class="col-md-3 col-form-label">Payment per cHIT</label>
+          <div class="col-md-9">
+            <div class="input-group"><span class="input-group-text">$</span><input type="text" id="staticHitPayment" class="form-control-plaintext" readonly aria-label="cHIT payment" placeholder="not yet set"></div>
+          </div>
+        </div>
+        <div class="row mb-3">
+          <label for="staticBonusPayment" class="col-md-3 col-form-label">Bonus Payment</label>
+          <div class="col-md-9">
+            <div class="input-group"><span class="input-group-text">$</span><input type="text" id="staticBonusPayment" class="form-control-plaintext" readonly aria-label="Bonus payment" placeholder="not yet set"></div>
+          </div>
+        </div>
+        <div class="row mb-3">
+          <label for="staticHitTitle" class="col-md-3 col-form-label">cHIT title</label>
+          <div class="col-md-9">
+            <input type="text" id="staticHitTitle" class="form-control-plaintext" readonly aria-label="cHIT title" placeholder="not yet set">
+          </div>
+        </div>
+        <div class="row mb-3">
+          <label for="staticHitDescription" class="col-md-3 col-form-label">cHIT description</label>
+          <div class="col-md-9">
+            <textarea id="staticHitDescription" class="form-control-plaintext" readonly aria-label="cHIT description" placeholder="not yet set"></textarea>
+          </div>
+        </div>
+        <div class="row mb-3">
+          <label for="staticHitKeywords" class="col-md-3 col-form-label">cHIT keywords</label>
+          <div class="col-md-9">
+            <input type="text" id="staticHitKeywords" class="form-control-plaintext" readonly aria-label="cHIT keywords" placeholder="not yet set">
+          </div>
+        </div>
+        <div class="row mb-3">
+          <label for="staticHitLifetime" class="col-md-3 col-form-label">Lifetime</label>
+          <div class="col-md-9">
+            <input type="text" id="staticHitLifetime" class="form-control-plaintext" readonly aria-label="cHIT lifetime (seconds)" placeholder="not yet set">
+          </div>
+        </div>
+        <div class="row mb-3">
+          <label for="staticHitLocales" class="col-md-3 col-form-label">Locales</label>
+          <div class="col-md-9">
+            <input type="text" id="staticHitLocales" class="form-control-plaintext" readonly aria-label="cHIT locales" placeholder="not yet set">
+          </div>
+        </div>
+        <div class="row mb-3">
+          <label for="staticHitPCapproved" class="col-md-3 col-form-label">Min. approval</label>
+          <div class="col-md-9">
+            <input type="text" id="staticHitPCapproved" class="form-control-plaintext" readonly aria-label="workers min. percent approved" placeholder="not yet set">
+          </div>
+        </div>
+        <div class="row mb-3">
+          <label for="staticHitMinCompleted" class="col-md-3 col-form-label">Min. completed</label>
+          <div class="col-md-9">
+            <input type="text" id="staticHitMinCompleted" class="form-control-plaintext" readonly aria-label="workers min. completed" placeholder="not yet set">
+          </div>
+        </div>
+        <div class="row mb-3">
+          <label for="staticCustomQualification" class="col-md-3 col-form-label">Custom qualification</label>
+          <div class="col-md-9">
+            <input type="text" id="staticCustomQualification" class="form-control-plaintext" readonly aria-label="mturk custom qualification" placeholder="not yet set">
+          </div>
+        </div>
+        <div class="row mb-3">
+          <label for="staticCustomQualificationMinScore" class="col-md-3 col-form-label">Custom qualification min. score</label>
+          <div class="col-md-9">
+            <input type="text" id="staticCustomQualificationMinScore" class="form-control-plaintext" readonly aria-label="min score for custom qualification" placeholder="not yet set">
+          </div>
+        </div>
+        <div class="row mb-3">
+          <label for="staticInvalidReplacementIntervalSeconds" class="col-md-3 col-form-label">Interval (seconds) for replacing invalid assignments</label>
+          <div class="col-md-9">
+            <input type="text" id="staticInvalidReplacementIntervalSeconds" class="form-control-plaintext" readonly aria-label="interval for replacing invalid assignments" placeholder="not yet set">
+          </div>
+        </div>
+                <button type="button" class="btn btn-success" id="openEditModalButton">Edit cHIT parameters</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 </div>
 
-<div class="modal fade" id="endRunModal" tabindex="-1" role="dialog">
-  <div class="modal-dialog" role="document">
+<div class="modal fade" id="beginRunModal" tabindex="-1" aria-labelledby="beginRunModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">End Amazon Turk Run</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
+        <h5 class="modal-title" id="beginRunModalLabel">Begin Amazon Turk Run</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="submit-task-info"></div>
+        <p>Do you want to submit the survey to Amazon Turk?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-success" id="admin-begin-run">Submit to Amazon Turk</button>
+        <button class="btn btn-success" type="button" id="admin-begin-run-submitting" hidden disabled>
+          <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+          Submitting HIT...
         </button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="endRunModal" tabindex="-1" aria-labelledby="endRunModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="endRunModalLabel">End Amazon Turk Run</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <p>Do you want to end the Amazon Turk HIT?</p>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-danger" id="admin-end-run">End Amazon Turk HIT</button>
-		<button class="btn btn-danger" type="button" id="admin-end-run-submitting" style="display:none" disabled>
-		<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-		Ending HIT...
-		</button>		
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+        <button class="btn btn-danger" type="button" id="admin-end-run-submitting" hidden disabled>
+          <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+          Ending HIT...
+        </button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
       </div>
     </div>
   </div>
 </div>
 
-<div class="modal fade" id="superAdminModal" tabindex="-1" role="dialog">
-  <div class="modal-dialog" role="document">
+<div class="modal fade" id="superAdminModal" tabindex="-1" aria-labelledby="superAdminModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
     <div class="modal-content">
-      <div class="modal-header">	 	 
-        <h5 class="modal-title">Manage Administrators</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
+      <div class="modal-header">
+        <h5 class="modal-title" id="superAdminModalLabel">Manage Administrators</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-	  
-	  
-	
       <div class="modal-body">
-			<ul class="list-group" id="administrator-all-list">
-			</ul>      
-			
-			  <div class="form-group">
-				<label for="newAdmin">Add administrator (by Gmail)</label>
-				<input type="text" class="form-control" id="newAdmin" placeholder="Google account email">
-			  </div>
-			  <button class="btn btn-success" id="addAdmin">Add admin</button>
-	  </div>
-  
-	  
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+        <ul class="list-group mb-3" id="administrator-all-list"></ul>
+        <form id="addAdminForm">
+          <div class="mb-3">
+            <label for="newAdmin" class="form-label">Add administrator (by Gmail)</label>
+            <input type="email" class="form-control" id="newAdmin" placeholder="Google account email">
+          </div>
+          <button type="submit" class="btn btn-success" id="addAdmin">Add admin</button>
+        </form>
       </div>
-	  
-	</div>		
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
   </div>
 </div>
 
-
-<div class="modal fade bd-example-modal-lg" id="beginEditHitModal" tabindex="-1" role="dialog">
-  <div class="modal-dialog modal-lg" role="document">
+<div class="modal fade" id="beginEditHitModal" tabindex="-1" aria-labelledby="beginEditHitModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
     <div class="modal-content">
-      <div class="modal-header">	 	 
-        <h5 class="modal-title">Edit cHIT Parameters</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
+      <div class="modal-header">
+        <h5 class="modal-title" id="beginEditHitModalLabel">Edit cHIT Parameters</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-	 	  
-	
       <div class="modal-body">
-	  
-<div class="container" id="dynamicHitForm">	
-		
-<div class="form-group row">
-<div class="col-md-3"><label  for="editHitPayment" class="col-form-label">Payment per cHIT</label></div>
-<div class="col-md-9">		<div class="input-group mb-3">
-		<div class="input-group-prepend">
-		<span class="input-group-text">$</span>
-		</div>
-		<input type="text" id="editHitPayment" class="form-control-plaintext" aria-label="cHIT payment" placeholder="not yet set">
-		</div></div>
-</div>
-
-<div class="form-group row">
-<div class="col-md-3"><label  for="editBonusPayment" class="col-form-label">Bonus Payment</label></div>
-<div class="col-md-9">		<div class="input-group mb-3">
-		<div class="input-group-prepend">
-		<span class="input-group-text">$</span>
-		</div>
-		<input type="text" id="editBonusPayment" class="form-control-plaintext" aria-label="Bonus payment" placeholder="not yet set">
-		</div></div>
-</div>
-
-<div class="form-group row">
-<div class="col-md-3"><label  for="editHitTitle" class="col-form-label">cHIT title</label></div>
-<div class="col-md-9">
-		<input type="text" id="editHitTitle" class="form-control-plaintext" aria-label="cHIT title" placeholder="not yet set">
-		</div>
-</div>
-
-<div class="form-group row">
-<div class="col-md-3"><label  for="editHitDescription" class="col-form-label">cHIT description</label></div>
-<div class="col-md-9">
-		<textarea type="text"  id="editHitDescription" class="form-control-plaintext" aria-label="cHIT description" placeholder="not yet set"></textarea>
-		</div>
-</div>
-
-<div class="form-group row">
-<div class="col-md-3"><label  for="editHitKeywords" class="col-form-label">cHIT keywords</label></div>
-<div class="col-md-9">
-		<input type="text" id="editHitKeywords" class="form-control-plaintext" aria-label="cHIT keywords" placeholder="not yet set">
-		</div>
-</div>
-
-<div class="form-group row">
-	<div class="col-md-3"><label  for="editHitLifetime" class="col-form-label">Lifetime</label></div>
-	<div class="col-md-9">
-			<input type="text" id="editHitLifetime" class="form-control-plaintext" aria-label="cHIT lifetime (seconds)" value="43200">
-			</div>
-</div>	
-
-<div class="form-group row">
-	<div class="col-md-3"><label  for="editHitLocales" class="col-form-label">Locales</label></div>
-	<div class="col-md-9">
-			<input type="text" id="editHitLocales" class="form-control-plaintext" aria-label="cHIT locales" value="US">
-			<small>Comma-delimited list of ISO 3166 countries and/or subdivisions (such as US or US-CA).</small>
-			</div>
-</div>	
-
-<div class="form-group row">
-	<div class="col-md-3"><label  for="editHitPCapproved" class="col-form-label">Min. approval</label></div>
-	<div class="col-md-9">
-			<input type="text" id="editHitPCapproved" class="form-control-plaintext" aria-label="workers min. percent approved" value="95">
-			<small>Only target workers with minimum percentage of approved hits.</small>
-			</div>
-</div>	
-
-<div class="form-group row">
-	<div class="col-md-3"><label  for="editHitMinCompleted" class="col-form-label">Min. completed</label></div>
-	<div class="col-md-9">
-			<input type="text" id="editHitMinCompleted" class="form-control-plaintext" aria-label="workers min. completed" value="100">
-			<small>Only target workers with minimum number of completed hits.</small>
-			</div>
-</div>	
-
-<div class="form-group row">
-	<div class="col-md-3"><label  for="editCustomQualification" class="col-form-label">Custom qualification</label></div>
-	<div class="col-md-9">
-			<input type="text" id="editCustomQualification" class="form-control-plaintext" aria-label="mturk custom qualification">
-			<small>Optional: specify a custom qualification</small>
-			</div>
-</div>	
-
-<div class="form-group row">
-	<div class="col-md-3"><label  for="editCustomQualificationMinScore" class="col-form-label">Min. completed</label></div>
-	<div class="col-md-9">
-			<input type="text" id="editCustomQualificationMinScore" class="form-control-plaintext" aria-label="min score for custom qualification" value="100">
-			<small>Optional: minimum score for custom qualification</small>
-			</div>
-</div>	
-
-
-<div class="form-group row">
-	<div class="col-md-3"><label  for="editInvalidReplacementIntervalSeconds" class="col-form-label">Interval (seconds) for replacing invalid assignments</label></div>
-	<div class="col-md-9">
-			<input type="text" id="editInvalidReplacementIntervalSeconds" class="form-control-plaintext" aria-label="interval for replacing invalid assignments" value="600">
-			<small>Replace invalid assignments after this many seconds.</small>
-			</div>
-</div>	
-
-
-<div id="editHitWarning" class="alert alert-warning" role="alert" style="display:none">
-  You must specify all fields.
-</div>	  
-<div id="editHitServerWarning" class="alert alert-warning" role="alert" style="display:none">
-</div>	  
-  
-
-	  </div>
-  
-	  
+        <div id="dynamicHitForm">
+        <div class="row mb-3">
+          <label for="editHitPayment" class="col-md-3 col-form-label">Payment per cHIT</label>
+          <div class="col-md-9">
+            <div class="input-group"><span class="input-group-text">$</span><input type="text" id="editHitPayment" class="form-control" aria-label="cHIT payment"></div>
+          </div>
+        </div>
+        <div class="row mb-3">
+          <label for="editBonusPayment" class="col-md-3 col-form-label">Bonus Payment</label>
+          <div class="col-md-9">
+            <div class="input-group"><span class="input-group-text">$</span><input type="text" id="editBonusPayment" class="form-control" aria-label="Bonus payment"></div>
+          </div>
+        </div>
+        <div class="row mb-3">
+          <label for="editHitTitle" class="col-md-3 col-form-label">cHIT title</label>
+          <div class="col-md-9">
+            <input type="text" id="editHitTitle" class="form-control" aria-label="cHIT title">
+          </div>
+        </div>
+        <div class="row mb-3">
+          <label for="editHitDescription" class="col-md-3 col-form-label">cHIT description</label>
+          <div class="col-md-9">
+            <textarea id="editHitDescription" class="form-control" aria-label="cHIT description"></textarea>
+          </div>
+        </div>
+        <div class="row mb-3">
+          <label for="editHitKeywords" class="col-md-3 col-form-label">cHIT keywords</label>
+          <div class="col-md-9">
+            <input type="text" id="editHitKeywords" class="form-control" aria-label="cHIT keywords">
+          </div>
+        </div>
+        <div class="row mb-3">
+          <label for="editHitLifetime" class="col-md-3 col-form-label">Lifetime</label>
+          <div class="col-md-9">
+            <input type="text" id="editHitLifetime" class="form-control" aria-label="cHIT lifetime (seconds)" value="43200">
+            <div class="form-text">HIT lifetime in seconds (at least 7200).</div>
+          </div>
+        </div>
+        <div class="row mb-3">
+          <label for="editHitLocales" class="col-md-3 col-form-label">Locales</label>
+          <div class="col-md-9">
+            <input type="text" id="editHitLocales" class="form-control" aria-label="cHIT locales" value="US">
+            <div class="form-text">Comma-delimited list of ISO 3166 countries and/or subdivisions (such as US or US-CA).</div>
+          </div>
+        </div>
+        <div class="row mb-3">
+          <label for="editHitPCapproved" class="col-md-3 col-form-label">Min. approval</label>
+          <div class="col-md-9">
+            <input type="text" id="editHitPCapproved" class="form-control" aria-label="workers min. percent approved" value="95">
+            <div class="form-text">Only target workers with minimum percentage of approved hits.</div>
+          </div>
+        </div>
+        <div class="row mb-3">
+          <label for="editHitMinCompleted" class="col-md-3 col-form-label">Min. completed</label>
+          <div class="col-md-9">
+            <input type="text" id="editHitMinCompleted" class="form-control" aria-label="workers min. completed" value="100">
+            <div class="form-text">Only target workers with minimum number of completed hits.</div>
+          </div>
+        </div>
+        <div class="row mb-3">
+          <label for="editCustomQualification" class="col-md-3 col-form-label">Custom qualification</label>
+          <div class="col-md-9">
+            <input type="text" id="editCustomQualification" class="form-control" aria-label="mturk custom qualification">
+            <div class="form-text">Optional: specify a custom qualification</div>
+          </div>
+        </div>
+        <div class="row mb-3">
+          <label for="editCustomQualificationMinScore" class="col-md-3 col-form-label">Custom qualification min. score</label>
+          <div class="col-md-9">
+            <input type="text" id="editCustomQualificationMinScore" class="form-control" aria-label="min score for custom qualification" value="100">
+            <div class="form-text">Optional: minimum score for custom qualification</div>
+          </div>
+        </div>
+        <div class="row mb-3">
+          <label for="editInvalidReplacementIntervalSeconds" class="col-md-3 col-form-label">Interval (seconds) for replacing invalid assignments</label>
+          <div class="col-md-9">
+            <input type="text" id="editInvalidReplacementIntervalSeconds" class="form-control" aria-label="interval for replacing invalid assignments" value="600">
+            <div class="form-text">Replace invalid assignments after this many seconds.</div>
+          </div>
+        </div>
+          <div id="editHitWarning" class="alert alert-warning" role="alert" hidden>You must specify all fields.</div>
+          <div id="editHitServerWarning" class="alert alert-warning" role="alert" hidden></div>
+        </div>
+      </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-success" id="editHITparameters">Submit cHIT parameters</button>
-		<button class="btn btn-success" type="button" id="editHITparameters-submitting" style="display:none" disabled>
-		<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-		Submitting cHIT parameters ...
-		</button>		
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>		
+        <button class="btn btn-success" type="button" id="editHITparameters-submitting" hidden disabled>
+          <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+          Submitting cHIT parameters ...
+        </button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
       </div>
-	  
-	</div>		
+    </div>
   </div>
 </div>
 
-
-
-    <div class="footer" role="contentinfo">
-        &#169; Copyright 2021, Microsoft Research.
+    <div class="footer text-center my-3" role="contentinfo">
+      &#169; Copyright 2021, Microsoft Research.
     </div>
   </body>
 </html>
-
-
