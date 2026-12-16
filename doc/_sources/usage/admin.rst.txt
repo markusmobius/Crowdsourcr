@@ -18,7 +18,8 @@ that it can record who begins and ends HITs for accountability.
 
 You may find that Crowdsourcr does not let you see the Admin panel.
 If this happens, check your JSON configuration file to see that your
-Google account is indeed in the superadmins list.  Worse, you may find
+Google account is indeed in the superadmins list (or ask a superadmin to add you),
+and that the email address of your Google account is verified.  Worse, you may find
 that Google is not wanting to authenticate.  If this happens, make
 sure you followed the instructions in :ref:`google configuration` exactly.
 
@@ -50,7 +51,7 @@ currently running).
 
 Whenever surveys are uploaded and posted to Amazon Turk, an entry is recorded in the Events area.  These events are persisted between sessions and jobs.
 
-If a Mechanical Turk account has been provided in ``config/app_config.py`` the task tab will show one of two buttons: "Begin Run" or "End Run."
+If a Mechanical Turk account has been provided in the ``aws`` section of your config JSON the task tab will show one of two buttons: "Begin Run" or "End Run."
 
 Begin Run
   Publishes a HIT on Amazon Mechanical Turk.  The cHITs shown at the bottom of the `Survey Tab`_ will be assigned
@@ -95,13 +96,13 @@ Note that the only way to run an experiment again is to re-upload the
 XML, as this is the only way to clear the database (except for using
 the ``--drop`` option, described in section :ref:`running`).
 
-When an XML file has been uploaded, the bottom area of the survey tabis populated with all of
+When an XML file has been uploaded, the bottom area of the survey tab is populated with all of
 the cHITs described in that file.  When an MTurk worker accepts the
 published HIT, they are directed to ``http://YOUR.DOMAIN/HIT/``, where
 they are assigned one of these cHITs.
 
 Each cHIT is formatted based on if it is being worked on or if it has
-been completed.  It should be clear form experience which formatting
+been completed.  It should be clear from experience which formatting
 style corresponds to HITs that no one is working on, that someone is
 working on, and that have been completed.  At the time of writing,
 though, the formats were orange normal, red bold, and green italics,
@@ -117,8 +118,8 @@ clicking on "Show HIT" in this Tasks section, the cHIT is reserved for
 you and you may take the cHIT yourself, recording the data in the
 database (here, "reserve" means that no other worker will be assigned
 this cHIT unless the system automatically releases the assignment
-because it goes "stale").  The URL for these "Show HIT" links can be
-given to anyone if you want them to take a particular cHIT.
+because it goes "stale").  The task and "Show HIT" links only work for
+logged-in admins.
 
 
 .. _chit_tab:
@@ -130,7 +131,7 @@ cHIT Tab
    :align: center
 
 To be able to publish a HIT onto Amazon Mechanical Turk, you must have
-entered the Access Key and the Secret Key for your account into ``config/app_config.py``.
+entered the Access Key and the Secret Key for your account into the ``aws`` section of your config JSON.
 
 Click the "Edit cHIT parameters" button to open a modal where you can 
 modify how a cHIT is advertised as an Amazon Turk HIT. While there is an ongoing Amazon Turk run the edit cHIT run will be disabled.
@@ -146,6 +147,7 @@ You can specifically modify the following parameters:
 - worker locale (Comma-delimited list of ISO 3166 countries and/or subdivisions (such as US or US-CA).)
 - workers with minimum percent approved HITs (any integer between 0 and 100)
 - workers with minimum number of completed HITs (any non-negative integer)
+- an optional custom MTurk qualification (qualification type id) and the minimum score workers need for it (0 to 100)
 - Time (in seconds) to create replacement cHITs after an invalid cHIT has been submitted
 
 The bonus amount determines the maximum bonus a worker receives:
@@ -166,6 +168,7 @@ Superadmin panel
 
 If you are a superadmin, a link with the text "Administer admins" will
 appear in the status area of the admin panel.  This modal popup lets you add
-Google accounts which should be able to access the admin panel.
+Google accounts which should be able to access the admin panel, and remove them
+with the close button next to each account.
 Whenever a superadmins visits the admin panel, they are automatically
 added to the list of admins.

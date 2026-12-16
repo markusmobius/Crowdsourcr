@@ -55,7 +55,8 @@ exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
 #html_theme = 'bootstrap'
 #html_theme_path = sphinx_bootstrap_theme.get_html_theme_path()
 html_theme = "pydata_sphinx_theme"
-html_sidebars = {'**': ['localtoc.html', 'searchbox.html']}
+# All pages are top-level and listed in the navbar, so the left section navigation would be empty.
+html_sidebars = {'**': []}
 
 # Add any paths that contain custom static files (such as style sheets) here,
 # relative to this directory. They are copied after the builtin static files,

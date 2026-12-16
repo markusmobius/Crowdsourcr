@@ -12,29 +12,19 @@ multiple processes and for serving static content.
 .. _Tornado: https://www.tornadoweb.org/
 .. _nginx: http://nginx.org/
 
-For both Linux and Windows you need at least Python 3.7  and ``pip``. If you have several Python versions installed you might have to select the correct one by using the command ``python3`` or ``python3.8`` instead of ``python``. 
-You can easily check your Python version by typing ``python --version``.
+For both Linux and Windows you need at least Python 3.10 and ``pip``. If you have several Python versions installed you might have to select the correct one by using the command ``python3`` or ``python3.12`` instead of ``python``. 
+You can easily check your Python version by typing ``python --version``. Crowdsourcr requires MongoDB 4.4 or newer.
 
-Install the following Python libraries (assuming that your Python 3 installation is invoked with ``python`` command):
+Install the required Python libraries from the root directory of the project (assuming that your Python 3 installation is invoked with ``python`` command):
 ::
 
- pip install tornado
- pip install pymongo
- pip install boto3
- pip install validators
- pip install future-fstrings
- pip install jsonpickle
- pip install xmltodict
- pip install ImageHash
- pip install pycountry
- pip install spacy
- python -m spacy download en_core_web_sm
+ python -m pip install -r requirements.txt
 
-
-On Linux you can also simply run the ``requirements.txt`` file:
+To run the automated tests (no MongoDB server needed), additionally install ``pytest`` and ``mongomock`` and run
 ::
 
-  sudo pip install -r requirements.txt
+ cd src
+ python -m pytest tests
 
 If you want to modify the documentation you also need to install the boostrap theme for sphinx:
 
@@ -82,8 +72,7 @@ work, copy ``config/daemons_config.py.example`` to
 ``config/daemons_config.py`` and add an entry to the daemons list
 describing on which port(s) you want Crowdsourcr to run (or just use
 the ``default`` configuration already provided).  Make sure that the
-Python package ``python-daemon``, as described in
-``requirements.txt``, is installed, as this is a requirement for
+Python package ``python-daemon`` (``pip install python-daemon``) is installed, as this is a requirement for
 daemonization. Crowdsourcr can be started with ``./daemons start
 CONFIGNAME`` or stopped with ``./daemons stop CONFIGNAME``.  You can
 get help for these commands with ``./daemons help``.
@@ -103,7 +92,7 @@ with the following content:
  }
  
  server {
-        charset uft-8;
+        charset utf-8;
  
         include mime.types;
         listen 80;
@@ -111,10 +100,10 @@ with the following content:
  
         client_max_body_size 30m;
  
-        location ^~  {
+        location ^~ /static/ {
                  expires max;
                  add_header Cache-Control public;
-                 root /home/kmill/Crowdsourcr; # REPLACE THIS APPROPRIATELY
+                 root /path/to/crowdsourcr; # REPLACE THIS APPROPRIATELY
         }
  
         location ~ /.* {
@@ -128,6 +117,7 @@ with the following content:
                  proxy_redirect off;
                  proxy_set_header X-Real-IP $remote_addr;
                  proxy_set_header X-Scheme $scheme;
+                 proxy_set_header X-Forwarded-Proto $scheme;
                  proxy_pass http://Crowdsourcr_a;
         }
  }
@@ -205,7 +195,7 @@ following (modifying the marked things appropriately):
  }
  
  server {
-        charset uft-8;
+        charset utf-8;
  
         include mime.types;
         listen 80;
@@ -213,10 +203,10 @@ following (modifying the marked things appropriately):
  
         client_max_body_size 30m;
  
-        location ^~  {
+        location ^~ /static/ {
                  expires max;
                  add_header Cache-Control public;
-                 root C:/news_Crowdsourcr; # REPLACE THIS APPROPRIATELY
+                 root C:/path/to/crowdsourcr; # REPLACE THIS APPROPRIATELY
         }
  
         location ~ /.* {
@@ -230,6 +220,7 @@ following (modifying the marked things appropriately):
                  proxy_redirect off;
                  proxy_set_header X-Real-IP $remote_addr;
                  proxy_set_header X-Scheme $scheme;
+                 proxy_set_header X-Forwarded-Proto $scheme;
                  proxy_pass http://Crowdsourcr_a;
         }
  }
@@ -242,6 +233,21 @@ Then, with nginx set up like this, running ``start_a.bat`` from the
 Crowdsourcr package will start up two processes in two windows.
 
 This completes the Windows installation.
+
+Security notes
+--------------
+
+- Session cookies are signed with a secret. Crowdsourcr generates a random
+  secret on first start and stores it in ``config/cookie_secret`` (all
+  processes of one installation share it). Alternatively, set a long random
+  ``"cookie_secret"`` in your config JSON. Never commit either to version control.
+  Deleting the file logs out all admins and workers.
+- All admin pages and data downloads require a Google login of a registered admin;
+  only superadmins can add or remove admins.
+- In production, run Crowdsourcr behind an HTTPS proxy (such as nginx) that sets the
+  ``X-Scheme`` or ``X-Forwarded-Proto`` header, so that cookies are marked ``Secure``
+  and the HIT link and OAuth redirect use ``https``. Use the ``https`` redirect URI
+  in the Google configuration below in that case.
 
 .. _google configuration:
 

@@ -1,313 +1,366 @@
-
 <!DOCTYPE html>
 
-<html>
+
+<html lang="en" data-content_root="../" >
+
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
     <title>XML Format &#8212; Crowdsourcr 2.3 documentation</title>
-    
-  <link href="../_static/css/theme.css" rel="stylesheet" />
-  <link href="../_static/css/index.101715efdecc9b59cb6e1ddfa685c31f.css" rel="stylesheet" />
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
 
-    
-  <link rel="stylesheet"
-    href="../_static/vendor/fontawesome/5.13.0/css/all.min.css">
-  <link rel="preload" as="font" type="font/woff2" crossorigin
-    href="../_static/vendor/fontawesome/5.13.0/webfonts/fa-solid-900.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin
-    href="../_static/vendor/fontawesome/5.13.0/webfonts/fa-brands-400.woff2">
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
 
-    
-      
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    
-    <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
-    <link rel="stylesheet" href="../_static/basic.css" type="text/css" />
-    
-  <link rel="preload" as="script" href="../_static/js/index.d8bbf5861d671d414e1a.js">
-
-    <script id="documentation_options" data-url_root="../" src="../_static/documentation_options.js"></script>
-    <script src="../_static/jquery.js"></script>
-    <script src="../_static/underscore.js"></script>
-    <script src="../_static/doctools.js"></script>
+    <script src="../_static/documentation_options.js?v=57236720"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'usage/xmlformat';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="prev" title="Administration" href="admin.html" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="docsearch:language" content="en" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
   </head>
-  <body data-spy="scroll" data-target="#bd-toc-nav" data-offset="80">
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
     
-    <nav class="navbar navbar-light navbar-expand-lg bg-light fixed-top bd-navbar" id="navbar-main"><div class="container-xl">
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Crowdsourcr 2.3 documentation</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="installation.html">
+    Installation
+  </a>
+</li>
 
 
-    
-    <a class="navbar-brand" href="../index.html">
-      <p class="title">Crowdsourcr</p>
-    </a>
-    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="running.html">
+    Running
+  </a>
+</li>
 
-    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbar-menu" aria-controls="navbar-menu" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="concepts.html">
+    Concepts
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="admin.html">
+    Administration
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    XML Format
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
     </button>
+  
+</div>
 
-    
-    <div id="navbar-menu" class="col-lg-9 collapse navbar-collapse">
-      <ul id="navbar-main-elements" class="navbar-nav mr-auto">
-        <li class="toctree-l1 nav-item">
- <a class="reference internal nav-link" href="installation.html">
-  Installation
- </a>
-</li>
+    </header>
+  
 
-<li class="toctree-l1 nav-item">
- <a class="reference internal nav-link" href="running.html">
-  Running
- </a>
-</li>
-
-<li class="toctree-l1 nav-item">
- <a class="reference internal nav-link" href="concepts.html">
-  Concepts
- </a>
-</li>
-
-<li class="toctree-l1 nav-item">
- <a class="reference internal nav-link" href="admin.html">
-  Administration
- </a>
-</li>
-
-<li class="toctree-l1 current active nav-item">
- <a class="current reference internal nav-link" href="#">
-  XML Format
- </a>
-</li>
-
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
         
-      </ul>
 
-      <ul id="navbar-icon-links" class="navbar-nav" aria-label="Icon Links">
-      </ul>
-    </div>
-</div>
-    </nav>
+  
+  <div class="sidebar-header-items sidebar-primary__section">
     
-
-    <div class="container-xl">
-      <div class="row">
+    
+      <div class="sidebar-header-items__center">
+        
           
-            
-            <!-- Only show if we have sidebars configured, else just a small margin  -->
-            <div class="col-12 col-md-3 bd-sidebar">
-  <h3><a href="../index.html">Table of Contents</a></h3>
-  <ul>
-<li><a class="reference internal" href="#">XML Format</a><ul>
-<li><a class="reference internal" href="#modules">Modules</a><ul>
-<li><a class="reference internal" href="#iterators">Iterators</a></li>
-</ul>
-</li>
-<li><a class="reference internal" href="#questions">Questions</a><ul>
-<li><a class="reference internal" href="#numeric-questions">Numeric questions</a></li>
-<li><a class="reference internal" href="#text-questions">Text questions</a></li>
-<li><a class="reference internal" href="#categorical-questions">Categorical questions</a></li>
-<li><a class="reference internal" href="#nested-categorical-questions">Nested categorical questions</a></li>
-<li><a class="reference internal" href="#scale-questions">Scale questions</a></li>
-<li><a class="reference internal" href="#image-upload-questions">Image upload questions</a></li>
-<li><a class="reference internal" href="#autocomplete-questions">Autocomplete questions</a></li>
-<li><a class="reference internal" href="#id2">Iterators</a></li>
-</ul>
-</li>
-<li><a class="reference internal" href="#tasks">Tasks</a><ul>
-<li><a class="reference internal" href="#dynamic-content">Dynamic content</a></li>
-</ul>
-</li>
-<li><a class="reference internal" href="#chits">cHits</a><ul>
-<li><a class="reference internal" href="#exclusions">Exclusions</a></li>
-<li><a class="reference internal" href="#data-download">Data Download</a></li>
-<li><a class="reference internal" href="#task-conditions">Task Conditions</a></li>
-</ul>
-</li>
-<li><a class="reference internal" href="#conditional-questions">Conditional Questions</a></li>
-<li><a class="reference internal" href="#bonus">Bonus</a><ul>
-<li><a class="reference internal" href="#specifying-a-bonus">Specifying a bonus</a></li>
-<li><a class="reference internal" href="#rewarding-agreement">Rewarding Agreement</a></li>
-</ul>
-</li>
-<li><a class="reference internal" href="#isomorphic-tasks-and-modules">Isomorphic Tasks and Modules</a></li>
-<li><a class="reference internal" href="#chit-validation-and-automatic-reassignments">cHIT Validation and Automatic Reassignments</a></li>
-</ul>
-</li>
-</ul>
-
-<div id="searchbox" style="display: none" role="search">
-  <h3 id="searchlabel">Quick search</h3>
-    <div class="searchformwrapper">
-    <form class="search" action="../search.html" method="get">
-      <input type="text" name="q" aria-labelledby="searchlabel" />
-      <input type="submit" value="Go" />
-    </form>
-    </div>
-</div>
-<script>$('#searchbox').show(0);</script>
-            </div>
-            
           
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="installation.html">
+    Installation
+  </a>
+</li>
 
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="running.html">
+    Running
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="concepts.html">
+    Concepts
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="admin.html">
+    Administration
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    XML Format
+  </a>
+</li>
+
+  </ul>
+</nav></div>
           
-          <div class="d-none d-xl-block col-xl-2 bd-toc">
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
               
-<div class="tocsection onthispage pt-5 pb-3">
-    <i class="fas fa-list"></i> On this page
-</div>
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
 
-<nav id="bd-toc-nav">
-    <ul class="visible nav section-nav flex-column">
- <li class="toc-h2 nav-item toc-entry">
-  <a class="reference internal nav-link" href="#modules">
-   Modules
-  </a>
-  <ul class="nav section-nav flex-column">
-   <li class="toc-h3 nav-item toc-entry">
-    <a class="reference internal nav-link" href="#iterators">
-     Iterators
-    </a>
-   </li>
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">XML Format</span></li>
   </ul>
- </li>
- <li class="toc-h2 nav-item toc-entry">
-  <a class="reference internal nav-link" href="#questions">
-   Questions
-  </a>
-  <ul class="nav section-nav flex-column">
-   <li class="toc-h3 nav-item toc-entry">
-    <a class="reference internal nav-link" href="#numeric-questions">
-     Numeric questions
-    </a>
-   </li>
-   <li class="toc-h3 nav-item toc-entry">
-    <a class="reference internal nav-link" href="#text-questions">
-     Text questions
-    </a>
-   </li>
-   <li class="toc-h3 nav-item toc-entry">
-    <a class="reference internal nav-link" href="#categorical-questions">
-     Categorical questions
-    </a>
-   </li>
-   <li class="toc-h3 nav-item toc-entry">
-    <a class="reference internal nav-link" href="#nested-categorical-questions">
-     Nested categorical questions
-    </a>
-   </li>
-   <li class="toc-h3 nav-item toc-entry">
-    <a class="reference internal nav-link" href="#scale-questions">
-     Scale questions
-    </a>
-   </li>
-   <li class="toc-h3 nav-item toc-entry">
-    <a class="reference internal nav-link" href="#image-upload-questions">
-     Image upload questions
-    </a>
-   </li>
-   <li class="toc-h3 nav-item toc-entry">
-    <a class="reference internal nav-link" href="#autocomplete-questions">
-     Autocomplete questions
-    </a>
-   </li>
-   <li class="toc-h3 nav-item toc-entry">
-    <a class="reference internal nav-link" href="#id2">
-     Iterators
-    </a>
-   </li>
-  </ul>
- </li>
- <li class="toc-h2 nav-item toc-entry">
-  <a class="reference internal nav-link" href="#tasks">
-   Tasks
-  </a>
-  <ul class="nav section-nav flex-column">
-   <li class="toc-h3 nav-item toc-entry">
-    <a class="reference internal nav-link" href="#dynamic-content">
-     Dynamic content
-    </a>
-   </li>
-  </ul>
- </li>
- <li class="toc-h2 nav-item toc-entry">
-  <a class="reference internal nav-link" href="#chits">
-   cHits
-  </a>
-  <ul class="nav section-nav flex-column">
-   <li class="toc-h3 nav-item toc-entry">
-    <a class="reference internal nav-link" href="#exclusions">
-     Exclusions
-    </a>
-   </li>
-   <li class="toc-h3 nav-item toc-entry">
-    <a class="reference internal nav-link" href="#data-download">
-     Data Download
-    </a>
-   </li>
-   <li class="toc-h3 nav-item toc-entry">
-    <a class="reference internal nav-link" href="#task-conditions">
-     Task Conditions
-    </a>
-   </li>
-  </ul>
- </li>
- <li class="toc-h2 nav-item toc-entry">
-  <a class="reference internal nav-link" href="#conditional-questions">
-   Conditional Questions
-  </a>
- </li>
- <li class="toc-h2 nav-item toc-entry">
-  <a class="reference internal nav-link" href="#bonus">
-   Bonus
-  </a>
-  <ul class="nav section-nav flex-column">
-   <li class="toc-h3 nav-item toc-entry">
-    <a class="reference internal nav-link" href="#specifying-a-bonus">
-     Specifying a bonus
-    </a>
-   </li>
-   <li class="toc-h3 nav-item toc-entry">
-    <a class="reference internal nav-link" href="#rewarding-agreement">
-     Rewarding Agreement
-    </a>
-   </li>
-  </ul>
- </li>
- <li class="toc-h2 nav-item toc-entry">
-  <a class="reference internal nav-link" href="#isomorphic-tasks-and-modules">
-   Isomorphic Tasks and Modules
-  </a>
- </li>
- <li class="toc-h2 nav-item toc-entry">
-  <a class="reference internal nav-link" href="#chit-validation-and-automatic-reassignments">
-   cHIT Validation and Automatic Reassignments
-  </a>
- </li>
-</ul>
-
 </nav>
-
-
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
               
-          </div>
-          
-
-          
-          
-            
-          
-          <main class="col-12 col-md-9 col-xl-7 py-md-5 pl-md-5 pr-md-4 bd-content" role="main">
               
-              <div>
+              
                 
-  <div class="section" id="xml-format">
-<span id="id1"></span><h1>XML Format<a class="headerlink" href="#xml-format" title="Permalink to this headline">¶</a></h1>
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="xml-format">
+<span id="id1"></span><h1>XML Format<a class="headerlink" href="#xml-format" title="Link to this heading">#</a></h1>
 <p>This section describes the structure of the XML file used for
 describing an experiment (see <a class="reference internal" href="admin.html#survey-tab"><span class="std std-ref">Survey Tab</span></a> for how to upload the XML file
 to Crowdsourcr).</p>
@@ -337,8 +390,8 @@ the survey <code class="docutils literal notranslate"><span class="pre">iterator
 </div>
 <p>The <code class="docutils literal notranslate"><span class="pre">documents</span></code> and <code class="docutils literal notranslate"><span class="pre">sets</span></code> sections are optional if it is empty, otherwise the
 first three are required.</p>
-<div class="section" id="modules">
-<h2>Modules<a class="headerlink" href="#modules" title="Permalink to this headline">¶</a></h2>
+<section id="modules">
+<h2>Modules<a class="headerlink" href="#modules" title="Link to this heading">#</a></h2>
 <p>A module has an internal name, a visible header, and a list of
 questions:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&lt;</span><span class="n">module</span><span class="o">&gt;</span>
@@ -350,8 +403,8 @@ questions:</p>
 <span class="o">&lt;/</span><span class="n">module</span><span class="o">&gt;</span>
 </pre></div>
 </div>
-<div class="section" id="iterators">
-<h3>Iterators<a class="headerlink" href="#iterators" title="Permalink to this headline">¶</a></h3>
+<section id="iterators">
+<h3>Iterators<a class="headerlink" href="#iterators" title="Link to this heading">#</a></h3>
 <p>Sometimes you design surveys with almost identical modules. Consider the survey <code class="docutils literal notranslate"><span class="pre">iterator_example.xml</span></code>. In this survey, respondents are asked to answer questions on
 three sentences. Each module corresponds to one sentence and contains otherwise exactly the same questions.</p>
 <p>One solution would be to simply replicate the module three times. However, this is error-prone when hand-crafting a survey. Crowdsourcr provides an interator tag as follows:</p>
@@ -409,10 +462,10 @@ a secondary dimension could be political slant if you want to create a version o
 The iterator then iterates over <code class="docutils literal notranslate"><span class="pre">instances</span></code>. In this example, there are four instances. Each instance defines a set of variable allocations that hold within that
 instance. In this example, there is a single variable called <code class="docutils literal notranslate"><span class="pre">ID</span></code> that can take the values 1 to 4 in the four instances. Crowdsourcr will therefore internally
 create 4 modules named <code class="docutils literal notranslate"><span class="pre">s1</span></code> to <code class="docutils literal notranslate"><span class="pre">s4</span></code>.</p>
-</div>
-</div>
-<div class="section" id="questions">
-<h2>Questions<a class="headerlink" href="#questions" title="Permalink to this headline">¶</a></h2>
+</section>
+</section>
+<section id="questions">
+<h2>Questions<a class="headerlink" href="#questions" title="Link to this heading">#</a></h2>
 <p>There are a few types of questions which have been defined.  The
 general format for a question definition is</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&lt;</span><span class="n">question</span><span class="o">&gt;</span>
@@ -427,13 +480,13 @@ general format for a question definition is</p>
 <p>The variable name is for determining how the answer is recorded into
 the response data.  The value type determines how the question is
 rendered.</p>
-<div class="section" id="numeric-questions">
-<h3>Numeric questions<a class="headerlink" href="#numeric-questions" title="Permalink to this headline">¶</a></h3>
+<section id="numeric-questions">
+<h3>Numeric questions<a class="headerlink" href="#numeric-questions" title="Link to this heading">#</a></h3>
 <p>A numeric question (value type <code class="docutils literal notranslate"><span class="pre">numeric</span></code>) displays as a text box
 that only accepts a number.  An example:</p>
-<div class="figure align-center">
+<figure class="align-center">
 <img alt="../_images/crowdsourcer_numeric.png" src="../_images/crowdsourcer_numeric.png" />
-</div>
+</figure>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>&lt;question&gt;
   &lt;varname&gt;age&lt;/varname&gt;
   &lt;valuetype&gt;numeric&lt;/valuetype&gt;
@@ -442,14 +495,14 @@ that only accepts a number.  An example:</p>
 &lt;/question&gt;
 </pre></div>
 </div>
-</div>
-<div class="section" id="text-questions">
-<h3>Text questions<a class="headerlink" href="#text-questions" title="Permalink to this headline">¶</a></h3>
+</section>
+<section id="text-questions">
+<h3>Text questions<a class="headerlink" href="#text-questions" title="Link to this heading">#</a></h3>
 <p>A text question (value type <code class="docutils literal notranslate"><span class="pre">text</span></code>) displays as a text box that
 accepts any non-empty textual content.  An example:</p>
-<div class="figure align-center">
+<figure class="align-center">
 <img alt="../_images/crowdsourcer_text.png" src="../_images/crowdsourcer_text.png" />
-</div>
+</figure>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>&lt;question&gt;
   &lt;varname&gt;thoughts&lt;/varname&gt;
   &lt;valuetype&gt;text&lt;/valuetype&gt;
@@ -465,14 +518,14 @@ accepts any non-empty textual content.  An example:</p>
 </div>
 <p>There is also an approximate text question (value type <code class="docutils literal notranslate"><span class="pre">approximatetext</span></code>). This displays the same way as a normal text question.
 However, for bonus calculations, two submissions are considered to match if their Jaccard similarity exceeds 75 percent.</p>
-</div>
-<div class="section" id="categorical-questions">
-<h3>Categorical questions<a class="headerlink" href="#categorical-questions" title="Permalink to this headline">¶</a></h3>
+</section>
+<section id="categorical-questions">
+<h3>Categorical questions<a class="headerlink" href="#categorical-questions" title="Link to this heading">#</a></h3>
 <p>A categorical question (value type <code class="docutils literal notranslate"><span class="pre">categorical</span></code>) displays as a set
 of radio buttons that accepts exactly one response.  An example:</p>
-<div class="figure align-center">
+<figure class="align-center">
 <img alt="../_images/crowdsourcer_categorical.png" src="../_images/crowdsourcer_categorical.png" />
-</div>
+</figure>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>&lt;question&gt;
   &lt;varname&gt;married&lt;/varname&gt;
   &lt;questiontext&gt;Are you married?&lt;/questiontext&gt;
@@ -530,16 +583,16 @@ relative to the majority answer among people who chose <code class="docutils lit
 two of them have favorite color <code class="docutils literal notranslate"><span class="pre">red''</span> <span class="pre">and</span> <span class="pre">two</span> <span class="pre">have</span> <span class="pre">``blue</span></code> then the agreement level will be 100 percent. Otherwise, the agreement
 level would be only 50 percent since only 2 people answered the frequency question identically (out of a possible 4 who
 could have answered this question).</p>
-</div>
-<div class="section" id="nested-categorical-questions">
-<h3>Nested categorical questions<a class="headerlink" href="#nested-categorical-questions" title="Permalink to this headline">¶</a></h3>
+</section>
+<section id="nested-categorical-questions">
+<h3>Nested categorical questions<a class="headerlink" href="#nested-categorical-questions" title="Link to this heading">#</a></h3>
 <p>For some questions, it is better to show categorical options
 hierarchically.  The syntax is exactly the same for <code class="docutils literal notranslate"><span class="pre">categorical</span></code>
 questions, except that the <code class="docutils literal notranslate"><span class="pre">text</span></code> elements hold <code class="docutils literal notranslate"><span class="pre">|</span></code>-separated
 options.  The responses will be shown in a tree-like fashion.  An example:</p>
-<div class="figure align-center">
+<figure class="align-center">
 <img alt="../_images/crowdsourcer_categorical_nested.png" src="../_images/crowdsourcer_categorical_nested.png" />
-</div>
+</figure>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>&lt;question&gt;
   &lt;varname&gt;level_category&lt;/varname&gt;
   &lt;valuetype&gt;categorical&lt;/valuetype&gt;
@@ -575,16 +628,16 @@ options.  The responses will be shown in a tree-like fashion.  An example:</p>
 a category with text <code class="docutils literal notranslate"><span class="pre">Soft|Animals|Teddy</span> <span class="pre">Bear</span></code> to the above
 definition, then a user could answer either <code class="docutils literal notranslate"><span class="pre">Soft|Animals</span></code> or the
 sub-category <code class="docutils literal notranslate"><span class="pre">Soft|Animals|Teddy</span> <span class="pre">Bear</span></code>.</p>
-</div>
-<div class="section" id="scale-questions">
-<h3>Scale questions<a class="headerlink" href="#scale-questions" title="Permalink to this headline">¶</a></h3>
+</section>
+<section id="scale-questions">
+<h3>Scale questions<a class="headerlink" href="#scale-questions" title="Link to this heading">#</a></h3>
 <p>For some categorical questions, the options are along a scale that is
 best presented horizontally.  This is specified using the
 <code class="docutils literal notranslate"><span class="pre">horizontal</span></code> layout in the <code class="docutils literal notranslate"><span class="pre">options</span></code> element for the question.  An
 example:</p>
-<div class="figure align-center">
+<figure class="align-center">
 <img alt="../_images/crowdsourcer_scale.png" src="../_images/crowdsourcer_scale.png" />
-</div>
+</figure>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>&lt;question&gt;
   &lt;varname&gt;bias&lt;/varname&gt;
   &lt;valuetype&gt;categorical&lt;/valuetype&gt;
@@ -627,9 +680,9 @@ example:</p>
 &lt;/question&gt;
 </pre></div>
 </div>
-</div>
-<div class="section" id="image-upload-questions">
-<h3>Image upload questions<a class="headerlink" href="#image-upload-questions" title="Permalink to this headline">¶</a></h3>
+</section>
+<section id="image-upload-questions">
+<h3>Image upload questions<a class="headerlink" href="#image-upload-questions" title="Link to this heading">#</a></h3>
 <p>You can upload images (up to 16MB per question).</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&lt;</span><span class="n">question</span><span class="o">&gt;</span>
   <span class="o">&lt;</span><span class="n">varname</span><span class="o">&gt;</span><span class="n">nyt_logo</span><span class="o">&lt;/</span><span class="n">varname</span><span class="o">&gt;</span>
@@ -642,9 +695,9 @@ example:</p>
 added. For example, <code class="docutils literal notranslate"><span class="pre">nyt_logo</span></code> will become <code class="docutils literal notranslate"><span class="pre">ny_logo_raw</span></code> while <code class="docutils literal notranslate"><span class="pre">nyt_logo</span></code> will hold the hash. The image hash allows you to
 compare the similarity through simple differences. A threshold difference of 20 is internally used for defining two images
 as identical for bonus calculations.</p>
-</div>
-<div class="section" id="autocomplete-questions">
-<h3>Autocomplete questions<a class="headerlink" href="#autocomplete-questions" title="Permalink to this headline">¶</a></h3>
+</section>
+<section id="autocomplete-questions">
+<h3>Autocomplete questions<a class="headerlink" href="#autocomplete-questions" title="Link to this heading">#</a></h3>
 <p>You can create text questions with auto-complete.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>&lt;question&gt;
 &lt;varname&gt;sentence_quote_speaker_specific_person&lt;/varname&gt;
@@ -666,12 +719,12 @@ as identical for bonus calculations.</p>
 </div>
 <p>Autocomplete questions are identical to standard text questions except that you define a link to an autocomplete service (by url). This service has to accept GET requests
 with query parameter <code class="docutils literal notranslate"><span class="pre">q</span></code> and value equal to the partial entry in the textbox. The result has to be delivered as a JSON array.</p>
-<div class="figure align-center">
+<figure class="align-center">
 <img alt="../_images/crowdsourcer_autocomplete.png" src="../_images/crowdsourcer_autocomplete.png" />
-</div>
-</div>
-<div class="section" id="id2">
-<h3>Iterators<a class="headerlink" href="#id2" title="Permalink to this headline">¶</a></h3>
+</figure>
+</section>
+<section id="id2">
+<h3>Iterators<a class="headerlink" href="#id2" title="Link to this heading">#</a></h3>
 <p>Sometimes you design surveys with almost identical questions. This happens often when you have conditional questions.</p>
 <p>Consider the survey <code class="docutils literal notranslate"><span class="pre">iterator_example.xml</span></code>. In this survey, respondents are asked to answer questions on sentences in articles.
 In a previous question they were asked whether the sentence is in the author’s own words or quoting someone
@@ -749,7 +802,7 @@ We want to create different question wordings depending on whether the responden
      &lt;value&gt;opinion_judgment&lt;/value&gt;
    &lt;/category&gt;
    &lt;category&gt;
-     &lt;text&gt;... stating an opinion|an unprovable belief (for example a statement such as &quot;Destiny guides our lives.&quot;)&lt;/text&gt;
+     &lt;text&gt;... stating an opinion|an unprovable belief (for example a statement such as "Destiny guides our lives.")&lt;/text&gt;
      &lt;value&gt;opinion_unprovable&lt;/value&gt;
    &lt;/category&gt;
    &lt;category&gt;
@@ -765,14 +818,14 @@ We want to create different question wordings depending on whether the responden
 The iterator then iterates over <code class="docutils literal notranslate"><span class="pre">instances</span></code>. In this example, there are two instances: one for <code class="docutils literal notranslate"><span class="pre">ownwords''</span> <span class="pre">and</span> <span class="pre">one</span> <span class="pre">for</span> <span class="pre">``quote</span></code>. Each instance defines a set of variable
 allocations that hold within that instance. In this example, there are three variables called <code class="docutils literal notranslate"><span class="pre">SHORT</span></code>, <code class="docutils literal notranslate"><span class="pre">LONG</span></code> and <code class="docutils literal notranslate"><span class="pre">CONDITION</span></code> that take the appropriate values for
 each instance. Crowdsourcr will therefore internally create 2 questions named <code class="docutils literal notranslate"><span class="pre">sentence_ownwords</span></code> and <code class="docutils literal notranslate"><span class="pre">sentence_quote</span></code>.</p>
-</div>
-</div>
-<div class="section" id="tasks">
-<h2>Tasks<a class="headerlink" href="#tasks" title="Permalink to this headline">¶</a></h2>
+</section>
+</section>
+<section id="tasks">
+<h2>Tasks<a class="headerlink" href="#tasks" title="Link to this heading">#</a></h2>
 <p>Each task consists of a document that is shown on the left screen and a set of modules that are shown on the right.</p>
-<div class="figure align-center">
-<img alt="An example task." src="../_images/crowdsourcer_task_example_news_scaled1.png" />
-</div>
+<figure class="align-center">
+<img alt="An example task." src="../_images/crowdsourcer_task_example_news_scaled.png" />
+</figure>
 <p>The sample XML file <code class="docutils literal notranslate"><span class="pre">simple_question_conditional_hit.xml</span></code> has the following three tasks:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&lt;</span><span class="n">tasks</span><span class="o">&gt;</span>
   <span class="o">&lt;</span><span class="n">task</span><span class="o">&gt;</span>
@@ -819,14 +872,14 @@ each instance. Crowdsourcr will therefore internally create 2 questions named <c
 </div>
 <p>Any HTML content can be provided under the content property (you can even use it to load external images through <code class="docutils literal notranslate"><span class="pre">&lt;img</span> <span class="pre">src=&quot;http://my_other_domain/my_image.png&quot;&gt;</span></code>) but you need to encapsulate your HTML in a CDATA tag in order to produce valid XML.
 The <code class="docutils literal notranslate"><span class="pre">complex_modules.xml</span></code> survey provides an example of very rich content panels.</p>
-<div class="section" id="dynamic-content">
-<h3>Dynamic content<a class="headerlink" href="#dynamic-content" title="Permalink to this headline">¶</a></h3>
+<section id="dynamic-content">
+<h3>Dynamic content<a class="headerlink" href="#dynamic-content" title="Link to this heading">#</a></h3>
 <p>You can make the content change dynamically when switching between modules within a task.</p>
 <p>The sample XML file <code class="docutils literal notranslate"><span class="pre">color_coding_test.xml</span></code> shows an example where the names of different political candidates are highlighted depending
 on the module.</p>
-<div class="figure align-center">
-<img alt="../_images/crowdsourcer_dynamic_content.png" src="../_images/crowdsourcer_dynamic_content.png" />
-</div>
+<figure class="align-center">
+<img alt="../_images/crowdsourcer_dynamic_content.PNG" src="../_images/crowdsourcer_dynamic_content.PNG" />
+</figure>
 <p>Dynamic content can be included by adding the <code class="docutils literal notranslate"><span class="pre">contentUpdate</span></code> tag as shown below:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>&lt;module&gt;
   &lt;header&gt;Questions on Joe Biden&lt;/header&gt;
@@ -875,33 +928,39 @@ be called when the user switches to this module with value <code class="docutils
         &lt;/style&gt;
         &lt;script&gt;
         var highlight=function(name){
-              var tags=document.getElementsByTagName(&quot;SPAN&quot;);
+              var tags=document.getElementsByTagName("SPAN");
               for (let tag of tags) {
-                      if (tag.getAttribute(&quot;nameMarker&quot;)==name){
-                              if (name==&quot;joebiden&quot;){
-                                      tag.className=&quot;yellow&quot;;
+                      if (tag.getAttribute("nameMarker")==name){
+                              if (name=="joebiden"){
+                                      tag.className="yellow";
                               }
-                              if (name==&quot;elizabethwarren&quot;){
-                                      tag.className=&quot;green&quot;;
+                              if (name=="elizabethwarren"){
+                                      tag.className="green";
                               }
                       }
                       else{
-                              tag.className=&quot;&quot;;
+                              tag.className="";
                       }
               }
         }
         &lt;/script&gt;
-        &lt;p&gt;&lt;span nameMarker=&quot;joebiden&quot;&gt;Joe Biden&lt;/span&gt; and &lt;span nameMarker=&quot;elizabethwarren&quot;&gt;Elizabeth Warren&lt;/span&gt; are often mentioned. If I had to guess
-        then &lt;span nameMarker=&quot;elizabethwarren&quot;&gt;Elizabeth Warren&lt;/span&gt; is mentioned more often than &lt;span nameMarker=&quot;joebiden&quot;&gt;Joe Biden&lt;/span&gt; but I am not sure.
+        &lt;p&gt;&lt;span nameMarker="joebiden"&gt;Joe Biden&lt;/span&gt; and &lt;span nameMarker="elizabethwarren"&gt;Elizabeth Warren&lt;/span&gt; are often mentioned. If I had to guess
+        then &lt;span nameMarker="elizabethwarren"&gt;Elizabeth Warren&lt;/span&gt; is mentioned more often than &lt;span nameMarker="joebiden"&gt;Joe Biden&lt;/span&gt; but I am not sure.
     ]]&gt;&lt;/content&gt;
   &lt;/document&gt;
 &lt;/documents&gt;
 </pre></div>
 </div>
-</div>
-</div>
-<div class="section" id="chits">
-<h2>cHits<a class="headerlink" href="#chits" title="Permalink to this headline">¶</a></h2>
+<p>Task documents are shown in a frame that loads <a class="reference external" href="https://getbootstrap.com/docs/5.3/">Bootstrap 5</a>
+(CSS and JavaScript bundle), so documents can use Bootstrap 5 classes such as <code class="docutils literal notranslate"><span class="pre">table</span></code>, <code class="docutils literal notranslate"><span class="pre">card</span></code> or
+<code class="docutils literal notranslate"><span class="pre">btn</span></code>. jQuery is <em>not</em> available: scripts in documents must use plain JavaScript (as in the example above).
+Inline and external <code class="docutils literal notranslate"><span class="pre">&lt;script&gt;</span></code> tags in a document are executed in order when the task is displayed.
+Documents written for older Crowdsourcr versions that use <code class="docutils literal notranslate"><span class="pre">$(...)</span></code> or Bootstrap 3-only classes
+(<code class="docutils literal notranslate"><span class="pre">panel</span></code>, <code class="docutils literal notranslate"><span class="pre">well</span></code>, <code class="docutils literal notranslate"><span class="pre">col-xs-*</span></code>, <code class="docutils literal notranslate"><span class="pre">img-responsive</span></code>, <code class="docutils literal notranslate"><span class="pre">glyphicon</span></code>) need to be updated.</p>
+</section>
+</section>
+<section id="chits">
+<h2>cHits<a class="headerlink" href="#chits" title="Link to this heading">#</a></h2>
 <p>A cHIT is a collection of tasks. This is what the Turk worker will see when clicking the link in the Amazon interface. Your cHIT will have as many pages as there are tasks. <code class="docutils literal notranslate"><span class="pre">simple_question_conditional_hit.xml</span></code> defines 3 cHITs each consisting of three tasks.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>&lt;hits&gt;
   &lt;hit&gt;
@@ -938,8 +997,8 @@ be called when the user switches to this module with value <code class="docutils
 </pre></div>
 </div>
 <p>In this example, the three tasks 1 to 3 are assigned to three cHITs. This implies triple data entry which makes workers potentially eligible for a bonus payment (see <a class="reference internal" href="#bonus"><span class="std std-ref">Bonus</span></a> ).</p>
-<div class="section" id="exclusions">
-<h3>Exclusions<a class="headerlink" href="#exclusions" title="Permalink to this headline">¶</a></h3>
+<section id="exclusions">
+<h3>Exclusions<a class="headerlink" href="#exclusions" title="Link to this heading">#</a></h3>
 <p>Each cHIT may specify a set of exclusions, a whitespace separated list of other HIT IDs such that if a worker has completed any of the HITs listed as exclusions she may not complete the cHIT that listed those exclusions.
 Perhaps an example would be most informative. Consider the following HITs:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&lt;</span><span class="n">hits</span><span class="o">&gt;</span>
@@ -963,16 +1022,16 @@ Perhaps an example would be most informative. Consider the following HITs:</p>
 <p>In this case, a worker who first completes cHIT 2 may not then complete cHIT 1, since cHIT 1 excludes cHIT 2. However, since HIT 2 lists no exclusions, a worker who first completes HIT 1 would then be permitted to complete HIT 2.
 There is no enforcement that exclusions be symmetric.</p>
 <p>Note: a worker who has already submitted an invalid cHIT (a cHIT that did not pass <a class="reference internal" href="#validation"><span class="std std-ref">cHIT Validation and Automatic Reassignments</span></a>) is excluded from all future cHITs.</p>
-</div>
-<div class="section" id="data-download">
-<h3>Data Download<a class="headerlink" href="#data-download" title="Permalink to this headline">¶</a></h3>
+</section>
+<section id="data-download">
+<h3>Data Download<a class="headerlink" href="#data-download" title="Link to this heading">#</a></h3>
 <p>When you download data in the administrator’s <a class="reference internal" href="admin.html#survey-tab"><span class="std std-ref">Survey Tab</span></a> every question will be coded by <code class="docutils literal notranslate"><span class="pre">task_id</span></code>, <code class="docutils literal notranslate"><span class="pre">module_name</span></code> and <code class="docutils literal notranslate"><span class="pre">varname</span></code>. Example:</p>
-<div class="figure align-center">
+<figure class="align-center">
 <img alt="Data download example." src="../_images/crowdsourcer_download.png" />
-</div>
-</div>
-<div class="section" id="task-conditions">
-<span id="task-condition"></span><h3>Task Conditions<a class="headerlink" href="#task-conditions" title="Permalink to this headline">¶</a></h3>
+</figure>
+</section>
+<section id="task-conditions">
+<span id="task-condition"></span><h3>Task Conditions<a class="headerlink" href="#task-conditions" title="Link to this heading">#</a></h3>
 <p>You can define task conditions on the HIT level which determine which dynamically determine which particular task the worker will see. Consider the cHIT with hid ID 1 in <code class="docutils literal notranslate"><span class="pre">simple_question_conditional_hit.xml</span></code>:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>&lt;hit&gt;
   &lt;hitid&gt;1&lt;/hitid&gt;
@@ -1054,10 +1113,10 @@ notinset{$workerid,excludedemographics}
 <li><p>You can concatenate any type of basic boolean condition using the AND operator <code class="docutils literal notranslate"><span class="pre">&amp;</span></code> and the OR operator <code class="docutils literal notranslate"><span class="pre">|</span></code>. You can also use brackets to nest conditions.</p></li>
 </ul>
 <p>The syntax parser will check while uploading the XML that all conditions are valid (except for summation errors due to variables taking non-integer values).</p>
-</div>
-</div>
-<div class="section" id="conditional-questions">
-<h2>Conditional Questions<a class="headerlink" href="#conditional-questions" title="Permalink to this headline">¶</a></h2>
+</section>
+</section>
+<section id="conditional-questions">
+<h2>Conditional Questions<a class="headerlink" href="#conditional-questions" title="Link to this heading">#</a></h2>
 <p>The display of questions can be made conditional on the answer to other  questions by specifying a <code class="docutils literal notranslate"><span class="pre">&lt;condition&gt;</span></code>:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>&lt;question&gt;
   &lt;varname&gt;spelling&lt;/varname&gt;
@@ -1113,15 +1172,15 @@ notinset{$workerid,excludedemographics}
 </pre></div>
 </div>
 <p>The parser for conditions is the same as for <a class="reference internal" href="#task-condition"><span class="std std-ref">Task Conditions</span></a>. However, variable definitions are simplified and only use the variable name because conditions only apply within the context of a module.</p>
-</div>
-<div class="section" id="bonus">
-<span id="id3"></span><h2>Bonus<a class="headerlink" href="#bonus" title="Permalink to this headline">¶</a></h2>
+</section>
+<section id="bonus">
+<span id="id3"></span><h2>Bonus<a class="headerlink" href="#bonus" title="Link to this heading">#</a></h2>
 <p>Crowdsourcr has an extensive bonus point framework. Bonus points serve two functions:</p>
 <p>First of all, they provide a currency to reward extra questions. This is useful when you have a lot of conditional branching
 and some hits might take longer than others. Second, you can reward accuracy by awarding bonus points for a task depending on the
 level of agreement of the worker with other workers who completed the same task.</p>
-<div class="section" id="specifying-a-bonus">
-<h3>Specifying a bonus<a class="headerlink" href="#specifying-a-bonus" title="Permalink to this headline">¶</a></h3>
+<section id="specifying-a-bonus">
+<h3>Specifying a bonus<a class="headerlink" href="#specifying-a-bonus" title="Link to this heading">#</a></h3>
 <p>Bonuses can be specified on a per-question basis by adding a <code class="docutils literal notranslate"><span class="pre">&lt;bonus&gt;</span></code>
 element to the XML file. If a question has no <code class="docutils literal notranslate"><span class="pre">&lt;bonus&gt;</span></code> element
 then there are 0 bonus points assigned. Each question with the  <code class="docutils literal notranslate"><span class="pre">&lt;bonus&gt;</span></code> element has one bonus point assigned.
@@ -1187,9 +1246,9 @@ example, the <code class="docutils literal notranslate"><span class="pre">elabor
 a conditional followup question on each response (which is incentivized with two bonus points). The sum of bonus
 points on any cHIT is 4 but a worker can only achieve 2 bonus points. Hence, as the survey designer, you need to be aware of the attainable
 bonus points in order to scale the bonus amount appropriately.</p>
-</div>
-<div class="section" id="rewarding-agreement">
-<h3>Rewarding Agreement<a class="headerlink" href="#rewarding-agreement" title="Permalink to this headline">¶</a></h3>
+</section>
+<section id="rewarding-agreement">
+<h3>Rewarding Agreement<a class="headerlink" href="#rewarding-agreement" title="Link to this heading">#</a></h3>
 <p>Crowdsourcr can automatically award bonuses conditional on agreement between Turkers on each question. This allows one
 to reward Turkers for good performance in multiple entry tasks.</p>
 <p>Two kinds of bonus schemes are available:</p>
@@ -1219,10 +1278,10 @@ is the set of all workers who satisfied the same conditions (and hence saw the q
 <p>For example, in the <code class="docutils literal notranslate"><span class="pre">elaborate_conditional_tasks.xml</span></code> survey the worker answers questions on either red light or blue
 light after choosing one of them. Both color choices are <code class="docutils literal notranslate"><span class="pre">aprioripermissable</span></code> which implies that agreement on the red (blue)
 light tasks is only determined among the users who picked red (blue).</p>
-</div>
-</div>
-<div class="section" id="isomorphic-tasks-and-modules">
-<h2>Isomorphic Tasks and Modules<a class="headerlink" href="#isomorphic-tasks-and-modules" title="Permalink to this headline">¶</a></h2>
+</section>
+</section>
+<section id="isomorphic-tasks-and-modules">
+<h2>Isomorphic Tasks and Modules<a class="headerlink" href="#isomorphic-tasks-and-modules" title="Link to this heading">#</a></h2>
 <p>You sometimes want to run tasks which are essentially identical except for question ordering. This poses a problem for
 calculating bonuses because Crowdsourcr has no prior knowledge which tasks should be treated as essentially identical.</p>
 <p>For that purpose, you can specify a task to be isomorphic to another task. Such an example is provided
@@ -1267,9 +1326,9 @@ above example, each task has a single module:</p>
 </div>
 <p>The two modules <code class="docutils literal notranslate"><span class="pre">numbers</span></code> and <code class="docutils literal notranslate"><span class="pre">numbersreverse</span></code> are isomorphic and contain the same questions except that they appear in reverse
 order in the latter module.</p>
-</div>
-<div class="section" id="chit-validation-and-automatic-reassignments">
-<span id="validation"></span><h2>cHIT Validation and Automatic Reassignments<a class="headerlink" href="#chit-validation-and-automatic-reassignments" title="Permalink to this headline">¶</a></h2>
+</section>
+<section id="chit-validation-and-automatic-reassignments">
+<span id="validation"></span><h2>cHIT Validation and Automatic Reassignments<a class="headerlink" href="#chit-validation-and-automatic-reassignments" title="Link to this heading">#</a></h2>
 <p>Some cHITs require training that not all workers might pass. This poses a problem because (a) you are left with incomplete data and (b) if you use bonuses and double data entry
 you might inadvertently underpay matched workers who completed the same tasks as the worker who did not pass validation.</p>
 <p>You can avoid underpayments by marking training questions as <code class="docutils literal notranslate"><span class="pre">aprioripermissable</span></code>. This will ensure that workers are only compared to the set of workers who pass validation.</p>
@@ -1308,36 +1367,146 @@ you might inadvertently underpay matched workers who completed the same tasks as
 property specifies the maximum number of replacement assignments that are created after invalid submissions.</p>
 <p>Invalid submissions do not receive a bonus (even if you specify bonus points). Invalid submissions are also not included in the main datafile but as a separate file
 contained within the downloaded zip file.</p>
-</div>
-</div>
+</section>
+</section>
 
 
-              </div>
+                </article>
               
               
-              <div class='prev-next-bottom'>
-                
-    <a class='left-prev' id="prev-link" href="admin.html" title="previous page">Administration</a>
-
-              </div>
               
-          </main>
-          
-
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="admin.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Administration</p>
       </div>
-    </div>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
-    
-  <script src="../_static/js/index.d8bbf5861d671d414e1a.js"></script>
 
-
-    <footer class="footer mt-5 mt-md-0">
-  <div class="container">
-    <p>
-          &copy; Copyright 2021, Microsoft Research.<br/>
-        Created using <a href="http://sphinx-doc.org/">Sphinx</a> 3.5.2.<br/>
-    </p>
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
   </div>
-</footer>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#modules">Modules</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#iterators">Iterators</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#questions">Questions</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#numeric-questions">Numeric questions</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#text-questions">Text questions</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#categorical-questions">Categorical questions</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#nested-categorical-questions">Nested categorical questions</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#scale-questions">Scale questions</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#image-upload-questions">Image upload questions</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#autocomplete-questions">Autocomplete questions</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">Iterators</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tasks">Tasks</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dynamic-content">Dynamic content</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#chits">cHits</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#exclusions">Exclusions</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#data-download">Data Download</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#task-conditions">Task Conditions</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#conditional-questions">Conditional Questions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#bonus">Bonus</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#specifying-a-bonus">Specifying a bonus</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#rewarding-agreement">Rewarding Agreement</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#isomorphic-tasks-and-modules">Isomorphic Tasks and Modules</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#chit-validation-and-automatic-reassignments">cHIT Validation and Automatic Reassignments</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../_sources/usage/xmlformat.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2021, Microsoft Research.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
   </body>
 </html>

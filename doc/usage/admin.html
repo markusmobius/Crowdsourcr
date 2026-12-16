@@ -1,190 +1,367 @@
-
 <!DOCTYPE html>
 
-<html>
+
+<html lang="en" data-content_root="../" >
+
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
     <title>Administration &#8212; Crowdsourcr 2.3 documentation</title>
-    
-  <link href="../_static/css/theme.css" rel="stylesheet" />
-  <link href="../_static/css/index.101715efdecc9b59cb6e1ddfa685c31f.css" rel="stylesheet" />
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
 
-    
-  <link rel="stylesheet"
-    href="../_static/vendor/fontawesome/5.13.0/css/all.min.css">
-  <link rel="preload" as="font" type="font/woff2" crossorigin
-    href="../_static/vendor/fontawesome/5.13.0/webfonts/fa-solid-900.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin
-    href="../_static/vendor/fontawesome/5.13.0/webfonts/fa-brands-400.woff2">
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
 
-    
-      
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    
-    <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
-    <link rel="stylesheet" href="../_static/basic.css" type="text/css" />
-    
-  <link rel="preload" as="script" href="../_static/js/index.d8bbf5861d671d414e1a.js">
-
-    <script id="documentation_options" data-url_root="../" src="../_static/documentation_options.js"></script>
-    <script src="../_static/jquery.js"></script>
-    <script src="../_static/underscore.js"></script>
-    <script src="../_static/doctools.js"></script>
+    <script src="../_static/documentation_options.js?v=57236720"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'usage/admin';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="XML Format" href="xmlformat.html" />
     <link rel="prev" title="Concepts" href="concepts.html" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="docsearch:language" content="en" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
   </head>
-  <body data-spy="scroll" data-target="#bd-toc-nav" data-offset="80">
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
     
-    <nav class="navbar navbar-light navbar-expand-lg bg-light fixed-top bd-navbar" id="navbar-main"><div class="container-xl">
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
 
-
-    
-    <a class="navbar-brand" href="../index.html">
-      <p class="title">Crowdsourcr</p>
-    </a>
-    
-
-    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbar-menu" aria-controls="navbar-menu" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-    </button>
-
-    
-    <div id="navbar-menu" class="col-lg-9 collapse navbar-collapse">
-      <ul id="navbar-main-elements" class="navbar-nav mr-auto">
-        <li class="toctree-l1 nav-item">
- <a class="reference internal nav-link" href="installation.html">
-  Installation
- </a>
-</li>
-
-<li class="toctree-l1 nav-item">
- <a class="reference internal nav-link" href="running.html">
-  Running
- </a>
-</li>
-
-<li class="toctree-l1 nav-item">
- <a class="reference internal nav-link" href="concepts.html">
-  Concepts
- </a>
-</li>
-
-<li class="toctree-l1 current active nav-item">
- <a class="current reference internal nav-link" href="#">
-  Administration
- </a>
-</li>
-
-<li class="toctree-l1 nav-item">
- <a class="reference internal nav-link" href="xmlformat.html">
-  XML Format
- </a>
-</li>
-
-        
-      </ul>
-
-      <ul id="navbar-icon-links" class="navbar-nav" aria-label="Icon Links">
-      </ul>
-    </div>
-</div>
-    </nav>
-    
-
-    <div class="container-xl">
-      <div class="row">
-          
-            
-            <!-- Only show if we have sidebars configured, else just a small margin  -->
-            <div class="col-12 col-md-3 bd-sidebar">
-  <h3><a href="../index.html">Table of Contents</a></h3>
-  <ul>
-<li><a class="reference internal" href="#">Administration</a><ul>
-<li><a class="reference internal" href="#admin-panel">Admin panel</a><ul>
-<li><a class="reference internal" href="#status-tab">Status Tab</a></li>
-<li><a class="reference internal" href="#survey-tab">Survey Tab</a></li>
-<li><a class="reference internal" href="#chit-tab">cHIT Tab</a></li>
-</ul>
-</li>
-<li><a class="reference internal" href="#superadmin-panel">Superadmin panel</a></li>
-</ul>
-</li>
-</ul>
-
-<div id="searchbox" style="display: none" role="search">
-  <h3 id="searchlabel">Quick search</h3>
-    <div class="searchformwrapper">
-    <form class="search" action="../search.html" method="get">
-      <input type="text" name="q" aria-labelledby="searchlabel" />
-      <input type="submit" value="Go" />
-    </form>
-    </div>
-</div>
-<script>$('#searchbox').show(0);</script>
-            </div>
-            
-          
-
-          
-          <div class="d-none d-xl-block col-xl-2 bd-toc">
-              
-<div class="tocsection onthispage pt-5 pb-3">
-    <i class="fas fa-list"></i> On this page
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
 </div>
 
-<nav id="bd-toc-nav">
-    <ul class="visible nav section-nav flex-column">
- <li class="toc-h2 nav-item toc-entry">
-  <a class="reference internal nav-link" href="#admin-panel">
-   Admin panel
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">Crowdsourcr 2.3 documentation</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="installation.html">
+    Installation
   </a>
-  <ul class="nav section-nav flex-column">
-   <li class="toc-h3 nav-item toc-entry">
-    <a class="reference internal nav-link" href="#status-tab">
-     Status Tab
-    </a>
-   </li>
-   <li class="toc-h3 nav-item toc-entry">
-    <a class="reference internal nav-link" href="#survey-tab">
-     Survey Tab
-    </a>
-   </li>
-   <li class="toc-h3 nav-item toc-entry">
-    <a class="reference internal nav-link" href="#chit-tab">
-     cHIT Tab
-    </a>
-   </li>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="running.html">
+    Running
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="concepts.html">
+    Concepts
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    Administration
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="xmlformat.html">
+    XML Format
+  </a>
+</li>
+
   </ul>
- </li>
- <li class="toc-h2 nav-item toc-entry">
-  <a class="reference internal nav-link" href="#superadmin-panel">
-   Superadmin panel
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="installation.html">
+    Installation
   </a>
- </li>
-</ul>
+</li>
 
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="running.html">
+    Running
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="concepts.html">
+    Concepts
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    Administration
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="xmlformat.html">
+    XML Format
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Administration</span></li>
+  </ul>
 </nav>
-
-
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
               
-          </div>
-          
-
-          
-          
-            
-          
-          <main class="col-12 col-md-9 col-xl-7 py-md-5 pl-md-5 pr-md-4 bd-content" role="main">
               
-              <div>
+              
                 
-  <div class="section" id="administration">
-<h1>Administration<a class="headerlink" href="#administration" title="Permalink to this headline">¶</a></h1>
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="administration">
+<h1>Administration<a class="headerlink" href="#administration" title="Link to this heading">#</a></h1>
 <p>Once Crowdsourcr is installed and running, there are two important
 URLs.  The first is</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">http</span><span class="p">:</span><span class="o">//</span><span class="n">YOUR</span><span class="o">.</span><span class="n">DOMAIN</span>
@@ -199,17 +376,18 @@ Google for authentication.  Crowdsourcr asks for your identity so
 that it can record who begins and ends HITs for accountability.</p>
 <p>You may find that Crowdsourcr does not let you see the Admin panel.
 If this happens, check your JSON configuration file to see that your
-Google account is indeed in the superadmins list.  Worse, you may find
+Google account is indeed in the superadmins list (or ask a superadmin to add you),
+and that the email address of your Google account is verified.  Worse, you may find
 that Google is not wanting to authenticate.  If this happens, make
 sure you followed the instructions in <a class="reference internal" href="installation.html#google-configuration"><span class="std std-ref">Google configuration</span></a> exactly.</p>
-<div class="section" id="admin-panel">
-<h2>Admin panel<a class="headerlink" href="#admin-panel" title="Permalink to this headline">¶</a></h2>
+<section id="admin-panel">
+<h2>Admin panel<a class="headerlink" href="#admin-panel" title="Link to this heading">#</a></h2>
 <p>You can get to the admin panel using the URL similar to
 <code class="docutils literal notranslate"><span class="pre">http://YOUR.DOMAIN/admin/</span></code>.  When there is a Mechanical Turk run,
 the interface will look something like the following:</p>
-<div class="figure align-center">
+<figure class="align-center">
 <img alt="../_images/crowdsourcer_admin_main.png" src="../_images/crowdsourcer_admin_main.png" />
-</div>
+</figure>
 <p>The admin page has three tabs:</p>
 <ul class="simple">
 <li><p>The status tab (default view) allows management of administrators and an overview of loaded cHITs and Amazon Turk progress.</p></li>
@@ -217,14 +395,14 @@ the interface will look something like the following:</p>
 <li><p>The cHit tab describes the Amazon Turk task as well as reward and bonus info.</p></li>
 </ul>
 <p>We describe the three tabs in detail below.</p>
-<div class="section" id="status-tab">
-<h3>Status Tab<a class="headerlink" href="#status-tab" title="Permalink to this headline">¶</a></h3>
+<section id="status-tab">
+<h3>Status Tab<a class="headerlink" href="#status-tab" title="Link to this heading">#</a></h3>
 <p>The status tab tells you whether the system is running in <code class="docutils literal notranslate"><span class="pre">development</span></code> or <code class="docutils literal notranslate"><span class="pre">production</span></code>
 mode, whether you are a superadmin (and a link to the <a class="reference internal" href="#superadmin-panel">Superadmin panel</a>), how many cHITs and tasks are loaded and completed,
 information about your Mechanical Turk account (if valid account credentials were provided in the configuration file), as well as the HIT id for the current HIT (if one is
 currently running).</p>
 <p>Whenever surveys are uploaded and posted to Amazon Turk, an entry is recorded in the Events area.  These events are persisted between sessions and jobs.</p>
-<p>If a Mechanical Turk account has been provided in <code class="docutils literal notranslate"><span class="pre">config/app_config.py</span></code> the task tab will show one of two buttons: “Begin Run” or “End Run.”</p>
+<p>If a Mechanical Turk account has been provided in the <code class="docutils literal notranslate"><span class="pre">aws</span></code> section of your config JSON the task tab will show one of two buttons: “Begin Run” or “End Run.”</p>
 <dl class="simple">
 <dt>Begin Run</dt><dd><p>Publishes a HIT on Amazon Mechanical Turk.  The cHITs shown at the bottom of the <a class="reference internal" href="#id1">Survey Tab</a> will be assigned
 to the MTurk workers as they visit your Crowdsourcr installation. The published HIT will have exactly as many
@@ -236,12 +414,12 @@ bonuses (if applicable).</p>
 </dd>
 </dl>
 <p>In both cases, an event will be recorded and show up in the events area at the bottom of the status tab.</p>
-</div>
-<div class="section" id="survey-tab">
-<span id="id1"></span><h3>Survey Tab<a class="headerlink" href="#survey-tab" title="Permalink to this headline">¶</a></h3>
-<div class="figure align-center">
+</section>
+<section id="survey-tab">
+<span id="id1"></span><h3>Survey Tab<a class="headerlink" href="#survey-tab" title="Link to this heading">#</a></h3>
+<figure class="align-center">
 <img alt="../_images/crowdsourcer_admin_surveytab.png" src="../_images/crowdsourcer_admin_surveytab.png" />
-</div>
+</figure>
 <p>The format for a Crowdsourcr run description is XML as described in <a class="reference internal" href="xmlformat.html#xml-format"><span class="std std-ref">XML Format</span></a>.</p>
 <dl class="simple">
 <dt>Upload XML</dt><dd><p>If there is no ongoing run on Amazon Turk, then this button will be enabled.
@@ -262,12 +440,12 @@ the awarded bonuses.</p>
 <p>Note that the only way to run an experiment again is to re-upload the
 XML, as this is the only way to clear the database (except for using
 the <code class="docutils literal notranslate"><span class="pre">--drop</span></code> option, described in section <a class="reference internal" href="running.html#running"><span class="std std-ref">Running</span></a>).</p>
-<p>When an XML file has been uploaded, the bottom area of the survey tabis populated with all of
+<p>When an XML file has been uploaded, the bottom area of the survey tab is populated with all of
 the cHITs described in that file.  When an MTurk worker accepts the
 published HIT, they are directed to <code class="docutils literal notranslate"><span class="pre">http://YOUR.DOMAIN/HIT/</span></code>, where
 they are assigned one of these cHITs.</p>
 <p>Each cHIT is formatted based on if it is being worked on or if it has
-been completed.  It should be clear form experience which formatting
+been completed.  It should be clear from experience which formatting
 style corresponds to HITs that no one is working on, that someone is
 working on, and that have been completed.  At the time of writing,
 though, the formats were orange normal, red bold, and green italics,
@@ -281,16 +459,16 @@ clicking on “Show HIT” in this Tasks section, the cHIT is reserved for
 you and you may take the cHIT yourself, recording the data in the
 database (here, “reserve” means that no other worker will be assigned
 this cHIT unless the system automatically releases the assignment
-because it goes “stale”).  The URL for these “Show HIT” links can be
-given to anyone if you want them to take a particular cHIT.</p>
-</div>
-<div class="section" id="chit-tab">
-<span id="id2"></span><h3>cHIT Tab<a class="headerlink" href="#chit-tab" title="Permalink to this headline">¶</a></h3>
-<div class="figure align-center">
+because it goes “stale”).  The task and “Show HIT” links only work for
+logged-in admins.</p>
+</section>
+<section id="chit-tab">
+<span id="id2"></span><h3>cHIT Tab<a class="headerlink" href="#chit-tab" title="Link to this heading">#</a></h3>
+<figure class="align-center">
 <img alt="../_images/crowdsourcer_admin_hittab.png" src="../_images/crowdsourcer_admin_hittab.png" />
-</div>
+</figure>
 <p>To be able to publish a HIT onto Amazon Mechanical Turk, you must have
-entered the Access Key and the Secret Key for your account into <code class="docutils literal notranslate"><span class="pre">config/app_config.py</span></code>.</p>
+entered the Access Key and the Secret Key for your account into the <code class="docutils literal notranslate"><span class="pre">aws</span></code> section of your config JSON.</p>
 <p>Click the “Edit cHIT parameters” button to open a modal where you can
 modify how a cHIT is advertised as an Amazon Turk HIT. While there is an ongoing Amazon Turk run the edit cHIT run will be disabled.</p>
 <p>You can specifically modify the following parameters:</p>
@@ -304,6 +482,7 @@ modify how a cHIT is advertised as an Amazon Turk HIT. While there is an ongoing
 <li><p>worker locale (Comma-delimited list of ISO 3166 countries and/or subdivisions (such as US or US-CA).)</p></li>
 <li><p>workers with minimum percent approved HITs (any integer between 0 and 100)</p></li>
 <li><p>workers with minimum number of completed HITs (any non-negative integer)</p></li>
+<li><p>an optional custom MTurk qualification (qualification type id) and the minimum score workers need for it (0 to 100)</p></li>
 <li><p>Time (in seconds) to create replacement cHITs after an invalid cHIT has been submitted</p></li>
 </ul>
 <p>The bonus amount determines the maximum bonus a worker receives:</p>
@@ -315,49 +494,142 @@ modify how a cHIT is advertised as an Amazon Turk HIT. While there is an ongoing
 <li><p>This shares is multiplied by the bonus amount in the cHIT Tab and determines the actual bonus paid to a worker.</p></li>
 </ul>
 <p>Note, that if questions are assigned to only one worker in the XML then the bonus will always be zero for linear bonus (which is calculated as share of other workers who agree) but there will be full bonus for any type of threshold bonus.</p>
-</div>
-</div>
-<div class="section" id="superadmin-panel">
-<h2>Superadmin panel<a class="headerlink" href="#superadmin-panel" title="Permalink to this headline">¶</a></h2>
-<div class="figure align-center">
+</section>
+</section>
+<section id="superadmin-panel">
+<h2>Superadmin panel<a class="headerlink" href="#superadmin-panel" title="Link to this heading">#</a></h2>
+<figure class="align-center">
 <img alt="../_images/crowdsourcer_admin_manage_admins.png" src="../_images/crowdsourcer_admin_manage_admins.png" />
-</div>
+</figure>
 <p>If you are a superadmin, a link with the text “Administer admins” will
 appear in the status area of the admin panel.  This modal popup lets you add
-Google accounts which should be able to access the admin panel.
+Google accounts which should be able to access the admin panel, and remove them
+with the close button next to each account.
 Whenever a superadmins visits the admin panel, they are automatically
 added to the list of admins.</p>
-</div>
-</div>
+</section>
+</section>
 
 
-              </div>
+                </article>
               
               
-              <div class='prev-next-bottom'>
-                
-    <a class='left-prev' id="prev-link" href="concepts.html" title="previous page">Concepts</a>
-    <a class='right-next' id="next-link" href="xmlformat.html" title="next page">XML Format</a>
-
-              </div>
               
-          </main>
-          
-
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="concepts.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Concepts</p>
       </div>
-    </div>
+    </a>
+    <a class="right-next"
+       href="xmlformat.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">XML Format</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
-    
-  <script src="../_static/js/index.d8bbf5861d671d414e1a.js"></script>
 
-
-    <footer class="footer mt-5 mt-md-0">
-  <div class="container">
-    <p>
-          &copy; Copyright 2021, Microsoft Research.<br/>
-        Created using <a href="http://sphinx-doc.org/">Sphinx</a> 3.5.2.<br/>
-    </p>
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
   </div>
-</footer>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#admin-panel">Admin panel</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#status-tab">Status Tab</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#survey-tab">Survey Tab</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#chit-tab">cHIT Tab</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#superadmin-panel">Superadmin panel</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../_sources/usage/admin.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2021, Microsoft Research.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
   </body>
 </html>

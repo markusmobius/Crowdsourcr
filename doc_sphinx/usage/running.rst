@@ -17,6 +17,11 @@ where ``python`` may be ``python3`` if Python 2 is also installed. Note, that Cr
 This is a description of the options ``app.py`` accepts:
 
 --config=CONFIG_FILENAME  Filename for JSON file that contains the basic configuration settings such as Google authentication, AWS key and secret, port, environment (``development`` (default) or ``production``), and database. Default is ``config.json``.
+--environment=ENV  ``development`` (MTurk sandbox) or ``production`` (live MTurk). Overrides the config file.
+--port=PORT  Port to listen on. Overrides the config file.
+--db_name=NAME  MongoDB database name. Overrides the config file.
+--make_payments=BOOL  Whether this process automatically approves submitted MTurk assignments. Overrides the config file.
+                      When running several processes for the same survey, only one should make payments.
 --drop=REALLYREALLY  This clears all of the data in the databases.
                      Crowdsourcr will quit immediately after this
                      operation.  ``REALLYREALLY`` should be the

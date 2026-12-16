@@ -659,6 +659,13 @@ The content HTML code looks as follows:
     </document>
   </documents>
 
+Task documents are shown in a frame that loads `Bootstrap 5 <https://getbootstrap.com/docs/5.3/>`_
+(CSS and JavaScript bundle), so documents can use Bootstrap 5 classes such as ``table``, ``card`` or
+``btn``. jQuery is *not* available: scripts in documents must use plain JavaScript (as in the example above).
+Inline and external ``<script>`` tags in a document are executed in order when the task is displayed.
+Documents written for older Crowdsourcr versions that use ``$(...)`` or Bootstrap 3-only classes
+(``panel``, ``well``, ``col-xs-*``, ``img-responsive``, ``glyphicon``) need to be updated.
+
 
 
 cHits
