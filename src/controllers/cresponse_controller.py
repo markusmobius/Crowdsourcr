@@ -12,15 +12,14 @@ class CResponseController(object):
         #                                unique=True)
     def create(self, d):
         cresponse = CResponse.deserialize(d)
-        self.db.cresponses.insert(cresponse.serialize())
+        self.db.cresponses.insert_one(cresponse.serialize())
         return cresponse
     def append_completed_task_info(self, **d) :
         d['num_completed_tasks'] = self.db.cresponses.count_documents({'submitStatus':1})
         d['num_inprocess_tasks'] = self.db.cresponses.count_documents({'submitStatus':0})
         return d
     def get_reponse_info_by_worker(self, workerid):
-        d = self.db.cresponses.find({'workerid' : workerid})
-        return {'count' : len(d) }
+        return {'count' : self.db.cresponses.count_documents({'workerid' : workerid}) }
     def get_hits_for_worker(self, workerid):
         d = self.db.cresponses.find({'workerid' : workerid}, {'hitid' : 1})
         return [r['hitid'] for r in d]
@@ -43,8 +42,6 @@ class CResponseController(object):
                 for module in d['response']:
                     for question_response in module['responses']:
                         response_string = question_response.get('response', None)
-                        if response_string is not None:
-                            response_string = response_string.encode("utf8")
                         csvwriter.writerow([d['hitid'], d['taskid'], d['workerid'], module['name'],
                                             question_response['varname'],
                                             response_string])
@@ -164,6 +161,13 @@ class CResponseController(object):
 
     def validate(self, taskid, response, task_controller, module_controller) :
         task = task_controller.get_task_by_id(taskid)
+        if task is None or not isinstance(response, list) :
+            return False
+        for m in response :
+            if not isinstance(m, dict) or not isinstance(m.get('name'), str) or not isinstance(m.get('responses'), list) :
+                return False
+            if not all(isinstance(r, dict) for r in m['responses']) :
+                return False
 
         received_modules = set(m['name'] for m in response)
         required_modules = set(task.modules)

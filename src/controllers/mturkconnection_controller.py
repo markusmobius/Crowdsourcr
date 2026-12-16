@@ -4,7 +4,7 @@ from models import MTurkConnection
 class MTurkConnectionController(object):
     def __init__(self, db):
         self.db = db
-        self.db.mturkconnections.ensure_index('email', unique=True)
+        self.db.mturkconnections.create_index('email', unique=True)
 
     def create(self, d):
         mtconn = MTurkConnection(**d)
@@ -15,10 +15,9 @@ class MTurkConnectionController(object):
         # self.db.mturkconnections.update({'email' : mtconn.email}, 
         #                                 {'$set' : mtconn.serialize()},
         #                                 upsert=True )
-        self.db.mturkconnections.update({}, 
-                                        {'$set' : mtconn.serialize()},
-                                        upsert=True )
-        print(mtconn.serialize())
+        self.db.mturkconnections.update_one({},
+                                            {'$set' : mtconn.serialize()},
+                                            upsert=True )
 
     def get_hit_id(self) :
         d = self.db.mturkconnections.find_one({})
@@ -46,7 +45,7 @@ class MTurkConnectionController(object):
         already_paid = [a['workerid'] for a in ap_sel]
         paid_bonus = await mt_conn.end_run_async(bonus=bonus, already_paid=already_paid)
         for pb_info in paid_bonus :
-            self.db.paid_bonus.insert(pb_info)
+            self.db.paid_bonus.insert_one(pb_info)
         self.update(mt_conn)
 
     def get_all(self, environment="development"):
@@ -71,5 +70,6 @@ class MTurkConnectionController(object):
 
     def add_assignment(self, extra_assignments=0, email=None, environment="development"):
         mt_conn = self.get_by_email(email=email, environment=environment)
-        mt_conn.add_assignment(extra_assignments=extra_assignments)
+        if mt_conn :
+            mt_conn.add_assignment(extra_assignments=extra_assignments)
             

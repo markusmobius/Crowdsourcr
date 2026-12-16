@@ -1,7 +1,4 @@
-try:
-    import xml.etree.cElementTree as ET
-except ImportError:
-    import xml.etree.ElementTree as ET
+import defusedxml.ElementTree as ET
 
 from .question import Question
 from helpers import CustomEncoder, Lexer, Status
@@ -9,10 +6,12 @@ import jsonpickle
 from itertools import product
 
 class XMLTask(object) :
-    def __init__(self, xml_path=None) :
-        self.reader = ET.parse(xml_path)
+    def __init__(self, xml_source=None) :
+        """xml_source is a filename or a binary file-like object."""
+        self.reader = ET.parse(xml_source)
         self.root = self.reader.getroot()
-        assert self.root.tag == 'xml'
+        if self.root.tag != 'xml':
+            raise ValueError("Survey root element must be <xml>.")
         self.modules = self.root.find('modules')
         self.tasks = self.root.find('tasks')
         self.hits = self.root.find('hits')
@@ -131,7 +130,7 @@ class XMLTask(object) :
     def get_options(self, qelt) :
         opts = {}
         optelt = qelt.find('options')
-        if not optelt : return {}
+        if optelt is None : return {}
         for child in optelt :
             if child.tag.endswith("s") :
                 opts.setdefault(child.tag, []).append(child.text)
@@ -212,7 +211,7 @@ class XMLTask(object) :
                         'member' : str(member.strip())}
     def get_documents(self) :
         docs = {}
-        if self.documents :
+        if self.documents is not None :
             for doc in self.documents.iter('document') :
                 docs[doc.find('name').text.strip()] = doc.find('content').text
         return docs

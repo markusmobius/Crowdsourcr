@@ -1,10 +1,9 @@
-import os
 import sys
 import boto3
-import xmltodict
-import json
 import datetime
 import asyncio
+import html
+from xml.sax.saxutils import escape as xml_escape
 import app_config
 from helpers import CountryTools
 
@@ -67,7 +66,6 @@ class MTurkConnection:
             aws_secret_access_key = app_config.aws['access_secret'])
         self.hit_id = hitid
         self.ct=CountryTools()
-        self.try_auth()
 
     async def try_auth(self):
         print("Testing mturk connection...")
@@ -116,13 +114,6 @@ class MTurkConnection:
     async def begin_run_async(self, max_assignments=1, url="https://www.google.com"):
         def begin_run_sync(self, max_assignments=1, url="https://www.google.com"):
             question_xml = """<?xml version="1.0" encoding="UTF-8"?>
-            <ExternalQuestion xmlns="http://mechanicalturk.amazonaws.com/AWSMechanicalTurkDataSchemas/2006-07-14/ExternalQuestion.xsd">
-              <ExternalURL>QUESTION_URL</ExternalURL>
-              <FrameHeight>0</FrameHeight>
-            </ExternalQuestion>
-            """
-
-            question_xml = """<?xml version="1.0" encoding="UTF-8"?>
             <QuestionForm xmlns="http://mechanicalturk.amazonaws.com/AWSMechanicalTurkDataSchemas/2005-10-01/QuestionForm.xsd">
             <Overview>
                 <Title>{title}</Title>
@@ -149,7 +140,8 @@ class MTurkConnection:
                 </AnswerSpecification>
             </Question>
             </QuestionForm>
-            """.format(title = self.title, description = self.description, url1 = url, url2 = url)
+            """.format(title = xml_escape(self.title), description = html.escape(self.description),
+                       url1 = html.escape(url, quote=True), url2 = html.escape(url))
             qualification_requirements=[
                     # in the US
                     {
@@ -187,8 +179,7 @@ class MTurkConnection:
                 Keywords=self.keywords,
                 Reward=str(self.hitpayment),
                 QualificationRequirements=qualification_requirements,
-                Question = question_xml.replace("QUESTION_URL", url)
-                # Question='<p>'+self.description+' To begin, navigate to the following url: <a href="'+url+'">%('+url+')s</a>.</p>'
+                Question = question_xml
             )
 
 

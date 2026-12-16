@@ -1,13 +1,37 @@
+import json
+import os
+import secrets
+
+CONFIG_DIR = os.path.dirname(os.path.abspath(__file__))
+COOKIE_SECRET_FILE = os.path.join(CONFIG_DIR, "cookie_secret")
+
 superadmins = []
 
 google = {}
 
 port = 8080
 environment = "development"
-db_name="news_crowdsourcing"
+db_name = "news_crowdsourcing"
 make_payments = True
+cookie_secret = None
 
-aws={}
+aws = {}
+
+
+def _load_or_create_cookie_secret(path=COOKIE_SECRET_FILE):
+    """Returns a persistent random cookie secret shared by all processes of this installation."""
+    try:
+        with open(path, "x") as f:
+            secret = secrets.token_urlsafe(48)
+            f.write(secret)
+            return secret
+    except FileExistsError:
+        with open(path) as f:
+            secret = f.read().strip()
+        if not secret:
+            raise RuntimeError("Cookie secret file %s is empty; delete it to regenerate." % path)
+        return secret
+
 
 def populate_config(filename):
     global superadmins
@@ -16,16 +40,17 @@ def populate_config(filename):
     global environment
     global db_name
     global make_payments
+    global cookie_secret
     global aws
 
-    import json
-    with open("../config/"+filename) as json_file: 
+    path = filename if os.path.isabs(filename) else os.path.join(CONFIG_DIR, filename)
+    with open(path) as json_file:
         data = json.load(json_file)
-        superadmins=data["superadmins"]
-        google=data["google"]
-        port=data["port"]
-        environment=data["environment"] if "environment" in data else environment
-        db_name=data["db_name"]
-        make_payments=data["make_payments"]
-        aws=data["aws"]
-       
+    superadmins = data["superadmins"]
+    google = data["google"]
+    port = data["port"]
+    environment = data.get("environment", environment)
+    db_name = data["db_name"]
+    make_payments = data["make_payments"]
+    aws = data["aws"]
+    cookie_secret = data.get("cookie_secret") or _load_or_create_cookie_secret()

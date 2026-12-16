@@ -12,10 +12,11 @@ class CrowdsourcerDaemon(object) :
     associated with the first port will process payments.
 
     This class should not be changed."""
-    def __init__(self, ports=[80], db_name="news_crowdsourcing", environment="development") :
+    def __init__(self, ports=[80], db_name="news_crowdsourcing", environment="development", config=None) :
         self.ports = ports
         self.db_name = db_name
         self.environment = environment
+        self.config = config # JSON config file in config/ (defaults to config.json)
 
 ##
 ## Configurations

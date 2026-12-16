@@ -1,17 +1,18 @@
-#apt-get install pip
-#pip install -r requirements.txt
+# Install with: pip install -r requirements.txt
+tornado>=6.4,<7
+pymongo>=4.6,<5
+boto3>=1.34
+validators>=0.22
+jsonpickle>=3.0
+ImageHash>=4.3
+Pillow>=10.3
+pycountry>=23.12
+spacy>=3.7,<4
+defusedxml>=0.7
 
-pip install tornado;
-pip install pymongo;
-pip install boto3;
-pip install validators;
-pip install future-fstrings;
-pip install jsonpickle;
-pip install xmltodict;
-pip install ImageHash;
-pip install pycountry;
-pip install spacy;
-python -m spacy download en_core_web_sm;
+# Only if on linux and you want to use ./daemons
+# python-daemon>=3.0
 
-# Only if on linux
-#pip install python-daemon
+# For running the tests (cd src; python -m pytest tests)
+# pytest>=8
+# mongomock>=4.1

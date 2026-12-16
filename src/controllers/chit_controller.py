@@ -1,22 +1,15 @@
 import uuid
 from models import CHIT
-import bson.code
 import datetime
+from helpers import utcnow
 
 class CHITController(object):
-    sum_map = bson.code.Code("function() { emit(1, this.num_completed_hits); }")
-    sum_map_not_validated = bson.code.Code("function() { emit(1, this.num_completed_hits_validation_notpassed); }")
-    sum_map_extra_assignments = bson.code.Code("function() { emit(1, this.num_extra_assignments); }")
-    sum_map_pending_extra_assignments = bson.code.Code("function() { emit(1, this.num_pending_extra_assignments); }")
-    sum_reduce = bson.code.Code("function(key, vals) { return Array.sum(vals); }")
-    task_sum_map = bson.code.Code("function() { emit(1, this.tasks.length); }")
-
     def __init__(self, db):
         self.db = db
-        self.db.chits.ensure_index('hitid', unique=True)
+        self.db.chits.create_index('hitid', unique=True)
     def create(self, d):
         chit = CHIT.deserialize(d)
-        self.db.chits.insert(chit.serialize())
+        self.db.chits.insert_one(chit.serialize())
         return chit
     def get_chit_by_id(self, hitid):
         d = self.db.chits.find_one({'hitid' : hitid})
@@ -27,9 +20,8 @@ class CHITController(object):
     def get_next_chit_id(self, exclusions=[], workerid=None, outstanding_hits=[], stale_hits=[]):
         #cl = self.db.chitloads.find({'hitid' : {'$exists' : True}}, {'hitid' : 1})
         #loaded_chits = [c['hitid'] for c in cl] if cl else []
-        ct = datetime.datetime.utcnow()
+        ct = utcnow()
         min_seconds = 30.0
-        print(outstanding_hits)
         d = self.db.chits.find_one({'$and' :
                                     [{ 'num_completed_hits' : {'$lt' : 1} },
                                      { 'exclusions' : {'$nin' : exclusions}},
@@ -49,53 +41,48 @@ class CHITController(object):
 
 
         if d and workerid :
-            self.db.chitloads.insert({'workerid' : workerid,
-                                      'time' : datetime.datetime.utcnow(),
-                                      'hitid' : d['hitid']})
+            self.db.chitloads.insert_one({'workerid' : workerid,
+                                          'time' : utcnow(),
+                                          'hitid' : d['hitid']})
 
         return d['hitid'] if d else None
     def get_chit_ids(self) :
         ds = self.db.chits.find({}, {'hitid' : True})
         return [d['hitid'] for d in ds]
     def get_agg_hit_info(self):
-        completed_hits_mr = self.db.chits.map_reduce(self.sum_map, self.sum_reduce, "chit_mapreducesum_results")
-        num_completed_hits = completed_hits_mr.find_one()
-        completed_hits_validation_notpassed_mr = self.db.chits.map_reduce(self.sum_map_not_validated, self.sum_reduce, "chit_mapreducesum_not_validated_results")
-        num_completed_hits_validation_notpassed = completed_hits_validation_notpassed_mr.find_one()
-        extra_assignments_mr = self.db.chits.map_reduce(self.sum_map_extra_assignments, self.sum_reduce, "chit_mapreducesum_extra_assignments_results")
-        num_extra_assignments = extra_assignments_mr.find_one()
-        pending_extra_assignments_mr = self.db.chits.map_reduce(self.sum_map_pending_extra_assignments, self.sum_reduce, "chit_mapreducesum_pending_extra_assignments_results")
-        num_pending_extra_assignments = pending_extra_assignments_mr.find_one()
-        all_tasks_mr = self.db.chits.map_reduce(self.task_sum_map, self.sum_reduce, "chit_task_mapreducesum_results")
-        num_tasks = all_tasks_mr.find_one()
-        num_total_hits = self.db.chits.count()
-        return {'num_completed_hits' : num_completed_hits['value'] if num_completed_hits else 0,
-                'num_completed_hits_validation_notpassed' : num_completed_hits_validation_notpassed['value'] if num_completed_hits_validation_notpassed else 0,
-                'num_extra_assignments' : num_extra_assignments['value'] if num_extra_assignments else 0,
-                'num_pending_extra_assignments' : num_pending_extra_assignments['value'] if num_pending_extra_assignments else 0,
-                'num_hits' : num_total_hits,
-                'num_tasks' : num_tasks['value'] if num_tasks else 0}
+        totals = next(self.db.chits.aggregate([
+            {'$group' : {'_id' : None,
+                         'num_completed_hits' : {'$sum' : '$num_completed_hits'},
+                         'num_completed_hits_validation_notpassed' : {'$sum' : '$num_completed_hits_validation_notpassed'},
+                         'num_extra_assignments' : {'$sum' : '$num_extra_assignments'},
+                         'num_pending_extra_assignments' : {'$sum' : '$num_pending_extra_assignments'},
+                         'num_tasks' : {'$sum' : {'$size' : {'$ifNull' : ['$tasks', []]}}},
+                         'num_hits' : {'$sum' : 1}}}
+        ]), {})
+        keys = ('num_completed_hits', 'num_completed_hits_validation_notpassed', 'num_extra_assignments',
+                'num_pending_extra_assignments', 'num_hits', 'num_tasks')
+        return {k : totals.get(k, 0) for k in keys}
     def add_completed_hit(self,chit=None, worker_id=None):
         hit_info = {'worker_id' : worker_id,
                     'turk_verify_code' : uuid.uuid4().hex[:16]}
-        self.db.chits.update({'hitid' : chit.hitid},
-                             {'$push' : {'completed_hits' : hit_info},
-                              '$inc' : {'num_completed_hits' : 1}})
+        self.db.chits.update_one({'hitid' : chit.hitid},
+                                 {'$push' : {'completed_hits' : hit_info},
+                                  '$inc' : {'num_completed_hits' : 1}})
         return hit_info
 
     def add_completed_hit_validation_notpassed(self,chit=None, worker_id=None):
         d = self.db.chits.find_one({'hitid' : chit.hitid})
         hit_info = {'worker_id' : worker_id, 'turk_verify_code' : uuid.uuid4().hex[:16]}
         if d["num_completed_hits_validation_notpassed"] < d["invalidRetries"]:
-            self.db.chits.update(
+            self.db.chits.update_one(
                 {'hitid' : chit.hitid},
                 {
                  '$inc' : {'num_completed_hits_validation_notpassed' : 1, 'num_pending_extra_assignments' : 1},
-                 '$push' : {'completed_hits_validation_notpassed' : hit_info, 'pending_extra_assignments' : datetime.datetime.utcnow()}
+                 '$push' : {'completed_hits_validation_notpassed' : hit_info, 'pending_extra_assignments' : utcnow()}
                 }
              )
         else:
-            self.db.chits.update({'hitid' : chit.hitid},
+            self.db.chits.update_one({'hitid' : chit.hitid},
                              {'$push' : {'completed_hits_validation_notpassed' : hit_info},
                              '$inc' : {'num_completed_hits_validation_notpassed' : 1}
                              })
@@ -109,26 +96,21 @@ class CHITController(object):
             return converted
 
         invalidReplacementIntervalSeconds=int(d['invalidReplacementIntervalSeconds'])
-        cutoff = datetime.datetime.utcnow() - datetime.timedelta(seconds=invalidReplacementIntervalSeconds)
+        cutoff = utcnow() - datetime.timedelta(seconds=invalidReplacementIntervalSeconds)
         d = self.db.chits.find()
         for r in d:
-            remainingPending=[]
-            changes=0
-            for entry in r['pending_extra_assignments']:
-                if entry<cutoff:
-                    changes=changes+1
-                    converted=converted+1
-                else:
-                    remainingPending.append(entry)
+            changes = sum(1 for entry in r['pending_extra_assignments'] if entry < cutoff)
             if changes>0:
-                self.db.chits.update({'hitid':r['hitid']},
+                # atomic: entries pushed concurrently are newer than the cutoff and are kept, and if another
+                # process already converted these entries the filter no longer matches
+                result = self.db.chits.update_one({'hitid':r['hitid'], 'pending_extra_assignments' : {'$lt' : cutoff}},
                 {
-                    '$set' : {
-                        'num_pending_extra_assignments':(r['num_pending_extra_assignments']-changes),
-                        'num_extra_assignments':(r['num_extra_assignments']+changes),
-                        'pending_extra_assignments':remainingPending
-                    }
+                    '$pull' : {'pending_extra_assignments' : {'$lt' : cutoff}},
+                    '$inc' : {'num_pending_extra_assignments' : -changes,
+                              'num_extra_assignments' : changes}
                 })
+                if result.modified_count:
+                    converted=converted+changes
         return converted
     def get_completed_hits(self) :
         d = self.db.chits.find({'num_completed_hits' : {'$gte' : 1}}, {'hitid' : 1})

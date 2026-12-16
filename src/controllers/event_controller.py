@@ -1,4 +1,4 @@
-import datetime
+from helpers import utcnow
 
 class EventController(object):
     """Keeps track of a basic event log."""
@@ -7,7 +7,7 @@ class EventController(object):
     def add_event(self, event) :
         """'Event' is just a string."""
         event = str(event)
-        self.db.events.insert({'date' : datetime.datetime.utcnow(),
+        self.db.events.insert_one({'date' : utcnow(),
                                'event' : event})
     def get_events(self) :
         return list(self.db.events.find().sort("date"))

@@ -1,24 +1,23 @@
-import tornado.auth
-import tornado.escape
+import asyncio
+import os
+import sys
+import traceback
+
+import pymongo
 import tornado.httpserver
 import tornado.ioloop
 import tornado.options
 import tornado.web
-import pymongo
-import uuid
-import base64
-import hashlib
-import os
-import sys
-import traceback
-import asyncio
 
 import Settings
 
 from tornado.options import define, options
 
-define('config', default="config.json", help="JSON file with config parameters such as Google authentication, AWS mTurl parameters, port, environ., and database", type=str)
-define('environment', default="development", help="server environment", type=str)
+define('config', default="config.json", help="JSON file (in the config directory) with config parameters such as Google authentication, AWS mTurk parameters, port, environment, and database", type=str)
+define('environment', default=None, help="server environment (development or production); overrides the config file", type=str)
+define('port', default=None, help="port to listen on; overrides the config file", type=int)
+define('db_name', default=None, help="MongoDB database name; overrides the config file", type=str)
+define('make_payments', default=None, help="whether this process approves MTurk assignments; overrides the config file", type=bool)
 define('drop', default="", help="pass REALLYREALLY to drop the db", type=str)
 define('daemonize', default=False, help="set whether this process should run as a daemon (linux/unix-only)", type=bool)
 
@@ -29,39 +28,36 @@ sys.path.pop(0)
 import controllers
 import handlers
 
-def random256() :
-    return base64.b64encode(uuid.uuid4().bytes + uuid.uuid4().bytes)
 
 class Application(tornado.web.Application):
-    def __init__(self, drop):
-        self.db = pymongo.MongoClient()[app_config.db_name]
-        if drop == "REALLYREALLY" :
-            pymongo.MongoClient().drop_database(app_config.db_name)
-            print("Cleared.")
-            sys.exit(0)
+    def __init__(self, db=None):
+        self.db = db if db is not None else pymongo.MongoClient()[app_config.db_name]
 
         settings = {
             "template_path":Settings.TEMPLATE_PATH,
             "static_path":Settings.STATIC_PATH,
+            "static_handler_class": handlers.SecureStaticFileHandler,
+            "default_handler_class": handlers.NotFoundHandler,
             "doc_path":Settings.DOC_PATH,
             "debug":Settings.DEBUG,
-            "cookie_secret": Settings.COOKIE_SECRET,
+            "cookie_secret": app_config.cookie_secret,
+            "xsrf_cookies": True,
+            "xsrf_cookie_kwargs": {"samesite": "Lax"},
             "root_path": Settings.ROOT_PATH,
             "login_url": "/admin/login/",
             "environment" : app_config.environment,
-            "google_oauth" :{"key": app_config.google['client_id'], "secret": app_config.google['client_secret']}
+            "google_oauth" :{"key": app_config.google.get('client_id'), "secret": app_config.google.get('client_secret')}
         }
+        if not settings["cookie_secret"]:
+            raise RuntimeError("No cookie secret configured; call app_config.populate_config() first.")
 
+        static_page = handlers.SecureStaticFileHandler
         app_handlers = [
-            #(r'/', handlers.MainHandler),
-            (r'/', tornado.web.RedirectHandler, {"url" : "/doc"}),
-            (r'/doc/(.*)', tornado.web.StaticFileHandler, dict(path=settings['doc_path'], default_filename='index.html')),
-#            (r'/help/(README.md)', tornado.web.StaticFileHandler, dict(path=settings['root_path'], default_filename='README.md')),
-#            (r'/types/?()', tornado.web.StaticFileHandler, dict(path=settings['static_path'], default_filename='types.html')),
-#            (r'/types/new/?', handlers.CTypeCreateHandler),
-#            (r'/types/all/?', handlers.CTypeAllHandler),
+            (r'/', tornado.web.RedirectHandler, {"url" : "/doc/"}),
+            (r'/doc', tornado.web.RedirectHandler, {"url" : "/doc/"}),
+            (r'/doc/(.*)', static_page, dict(path=settings['doc_path'], default_filename='index.html')),
             (r'/types/view/(.*)', handlers.CTypeViewHandler),
-            (r'/admin/?()', tornado.web.StaticFileHandler, dict(path=settings['static_path'], default_filename='admin.html')),
+            (r'/admin/?()', static_page, dict(path=settings['static_path'], default_filename='admin.html')),
             (r'/admin/login/?', handlers.GoogleLoginHandler),
             (r'/admin/logout/?', handlers.LogoutHandler),
             (r'/admin/download/?', handlers.CSVDownloadHandler),
@@ -76,16 +72,14 @@ class Application(tornado.web.Application):
             (r'/admin/bonusinfo/?', handlers.BonusInfoHandler),
             (r'/admin/hits/(.+)', handlers.AdminHitInfoHandler),
             (r'/admin/tasks/(.+)', handlers.AdminTaskInfoHandler),
-            (r'/superadmin/?()', tornado.web.StaticFileHandler, dict(path=settings['static_path'], default_filename='superadmin.html')),
             (r'/admin/xmlupload/?', handlers.XMLUploadHandler),
             (r'/document/(.+)', handlers.DocumentViewHandler),
-            (r'/HIT/?()', tornado.web.StaticFileHandler, dict(path=settings['static_path'], default_filename='hit.html')),
+            (r'/HIT/?()', static_page, dict(path=settings['static_path'], default_filename='hit.html')),
             (r'/HIT/view/?', handlers.CHITViewHandler),
             (r'/HIT/submit/?', handlers.CResponseHandler),
             (r'/HIT/return/?', handlers.CHITReturnHandler),
             (r'/worker/login/?', handlers.WorkerLoginHandler),
             (r'/worker/ping/?', handlers.WorkerPingHandler),
-            (r'.*()', tornado.web.StaticFileHandler, dict(path=settings['static_path'], default_filename='404.html'))
         ]
         tornado.web.Application.__init__(self, app_handlers, **settings)
 
@@ -100,66 +94,70 @@ class Application(tornado.web.Application):
         self.cresponse_controller = controllers.CResponseController(self.db)
         self.mturkconnection_controller = controllers.MTurkConnectionController(self.db)
         self.event_controller = controllers.EventController(self.db)
-
-        if app_config.make_payments :
-            self.ensure_automatic_make_payments()
-
-        self.add_extra_assignments()
+        self.periodic_callbacks = []
 
     @property
     def logging(self) :
         return Settings.logging
 
-    def ensure_automatic_make_payments(self) :
-        """Adds an automatic payer to the ioloop."""
+    def start_periodic_tasks(self):
+        """Must be called from within the running event loop."""
+        if app_config.make_payments :
+            self._start_periodic(self._make_payments, 1000 * 10) # 10 seconds
+        self._start_periodic(self._add_extra_assignments, 1000 * 30) # 30 seconds
 
-        def _ensure() :
-            self.logging.info(u"Ensuring automatic payments")
-            def callback() :
-                self.logging.info("Attempting automatic paighments.")
-                try :
-                    self.mturkconnection_controller.make_payments(environment=self.settings['environment'])
-                    self.logging.info(u"Peiment su\x01\x02e\u00df")
-                except :
-                    self.logging.exception("Error in automatic payer.")
-                    #pc.stop()
-            callback_time = 1000 * 10 # 10 seconds
-            pc = tornado.ioloop.PeriodicCallback(callback, callback_time)
-            pc.start()
-        # run this from the main ioloop just in case we have multiple threads
-        tornado.ioloop.IOLoop.instance().add_callback(_ensure)
+    def _start_periodic(self, callback, callback_time):
+        pc = tornado.ioloop.PeriodicCallback(callback, callback_time)
+        pc.start()
+        self.periodic_callbacks.append(pc)
 
-    def add_extra_assignments(self) :
-        def _addAssignments() :
-            def callback() :
-                #now loop through pending assignments
-                self.logging.info("Checking pending HITs")
-                extra_assignments=self.chit_controller.convert_pending_to_extra()
-                if extra_assignments > 0:
-                    self.logging.info(f"adding {extra_assignments} extra assignments")
-                    self.mturkconnection_controller.add_assignment(extra_assignments=extra_assignments,
-                                                      environment=self.settings['environment'])
-            callback_time = 1000 * 30 # 30 seconds
-            pc = tornado.ioloop.PeriodicCallback(callback, callback_time)
-            pc.start()
-        # run this from the main ioloop just in case we have multiple threads
-        tornado.ioloop.IOLoop.instance().add_callback(_addAssignments)
+    async def _make_payments(self):
+        # boto3 and pymongo are blocking, so run them off the event loop
+        self.logging.info("Attempting automatic payments.")
+        try :
+            await tornado.ioloop.IOLoop.current().run_in_executor(
+                None, lambda: self.mturkconnection_controller.make_payments(environment=self.settings['environment']))
+            self.logging.info("Automatic payments done.")
+        except Exception :
+            self.logging.exception("Error in automatic payer.")
+
+    async def _add_extra_assignments(self):
+        def _work():
+            self.logging.info("Checking pending HITs")
+            extra_assignments = self.chit_controller.convert_pending_to_extra()
+            if extra_assignments > 0:
+                self.logging.info(f"adding {extra_assignments} extra assignments")
+                self.mturkconnection_controller.add_assignment(extra_assignments=extra_assignments,
+                                                               environment=self.settings['environment'])
+        try:
+            await tornado.ioloop.IOLoop.current().run_in_executor(None, _work)
+        except Exception:
+            self.logging.exception("Error adding extra assignments.")
 
 
-def start() :
-    application = Application(drop=options.drop)
+def drop_database():
+    pymongo.MongoClient().drop_database(app_config.db_name)
+    print("Cleared.")
+
+
+async def serve():
+    application = Application()
     http_server = tornado.httpserver.HTTPServer(application)
     try :
         http_server.listen(app_config.port)
-    except :
+    except Exception :
         traceback.print_exc()
         os._exit(1) # since it otherwise hangs
-    Settings.logging.info("Started news_crowdsourcer in %s mode." % app_config.environment)
-    ioloop = tornado.ioloop.IOLoop.instance()
+    application.start_periodic_tasks()
+    Settings.logging.info("Started news_crowdsourcer in %s mode on port %s." % (app_config.environment, app_config.port))
+    await asyncio.Event().wait()
+
+
+def start() :
     try :
-        ioloop.start()
-    except :
-        ioloop.add_callback(lambda : ioloop.stop())
+        asyncio.run(serve())
+    except KeyboardInterrupt :
+        pass
 
 
 def start_as_daemon() :
@@ -182,11 +180,21 @@ def start_as_daemon() :
             Settings.logging.info(" * * * EXITING NORMALLY * * * ")
         pid.remove(pidfile_path)
 
+
+def apply_command_line_overrides():
+    for name in ('environment', 'port', 'db_name', 'make_payments'):
+        value = getattr(options, name)
+        if value is not None:
+            setattr(app_config, name, value)
+
+
 def main():
-    if os.name == 'nt':
-        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
     tornado.options.parse_command_line()
     app_config.populate_config(options.config)
+    apply_command_line_overrides()
+    if options.drop == "REALLYREALLY" :
+        drop_database()
+        return
     if options.daemonize :
         start_as_daemon()
     else :

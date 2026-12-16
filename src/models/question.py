@@ -256,14 +256,14 @@ class URLQuestion(TextQuestion) :
         return url
     def sanitize_response(self, response):
         # run all the standard text response cleaning before stripping the URL down
-        response['response'] = super(TextQuestion, self).sanitize_response(response['response'])
+        response = super().sanitize_response(response)
         response['response'] = response['response'].lower()
         response['response'] = self.stem_url(response['response'])
         return response
     def valid_response(self, response) :
         if not response.get('response', False):
             return False
-        return validators.url(response.get('response', False), public = True)
+        return validators.url(response['response'], private=False) is True
 
 class CommentQuestion(TextQuestion) :
     typeName = 'comment'

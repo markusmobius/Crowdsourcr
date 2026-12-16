@@ -1,4 +1,7 @@
 *.pyc
+__pycache__/
+.pytest_cache/
+.venv/
 *~
 tmp/*
 log/*
@@ -6,5 +9,8 @@ pid/*
 doc_sphinx/_build/*
 config/*
 config/daemons_config.py
+config/cookie_secret
 
+!config/app_config.py
 !config/config_example.json
+!config/daemons_config.py.example

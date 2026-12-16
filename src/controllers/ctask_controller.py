@@ -3,19 +3,18 @@ from models import CTask
 class CTaskController(object):
     def __init__(self, db):
         self.db = db
-        self.db.ctasks.ensure_index('taskid', unique=True)
+        self.db.ctasks.create_index('taskid', unique=True)
     def create(self, d):
         ctask = CTask.deserialize(d)
-        self.db.ctasks.insert(ctask.serialize())
+        self.db.ctasks.insert_one(ctask.serialize())
         return ctask
     def get_task_ids(self) :
         return [r['taskid'] for r in self.db.ctasks.find({}, {'taskid' : 1})]
     def get_task_count(self) :
-        return self.db.ctasks.count()
+        return self.db.ctasks.count_documents({})
     def get_task_by_id(self, taskid):
         d = self.db.ctasks.find_one({'taskid' : taskid})
-        ctask = CTask.deserialize(d)
-        return ctask
+        return CTask.deserialize(d) if d else None
     def getIsoTasks(self):
         isoTasks=dict()
         d=self.db.ctasks.find({},{'taskid':1,'isomorphicTask':1})

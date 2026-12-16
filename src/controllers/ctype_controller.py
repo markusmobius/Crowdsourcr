@@ -3,18 +3,18 @@ from models import CType
 class CTypeController(object) :
     def __init__(self, db) :
         self.db = db
-        self.db.ctypes.ensure_index('name', unique=True)
+        self.db.ctypes.create_index('name', unique=True)
     def get_names(self) :
         res = self.db.ctypes.find({}, {'name' : True})
         return [r['name'] for r in res]
     def get_by_name(self, name) :
         d = self.db.ctypes.find_one({'name' : name})
-        return CType.from_dict(d)
+        return CType.from_dict(d) if d else None
     def get_by_names(self, names) :
         return {name : self.get_by_name(name) for name in names}
     def create(self, d) :
         c = CType.from_dict(d)
-        self.db.ctypes.insert(c.to_dict())
+        self.db.ctypes.insert_one(c.to_dict())
         return c
     def evaluate_module_conditions(self, module_responses={}):
         # module -> workerid -> {varname: response_value}

@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
 
-cd src
-python2.7 daemon_helper.py "$@"
-exit $!
+cd "$(dirname "$0")/src"
+exec python3 daemon_helper.py "$@"

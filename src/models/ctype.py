@@ -44,6 +44,8 @@ class CType(object) :
         for r in module_responses :
             if r.get('varname', None) not in questions :
                 return False
+            if 'response' in r and not isinstance(r['response'], str) :
+                return False
             if not questions[r['varname']].validate(r, module_responses) :
                 return False
             valids.add(r['varname'])

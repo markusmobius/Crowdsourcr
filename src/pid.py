@@ -7,29 +7,29 @@ import signal
 
 def check(path):
     # try to read the pid from the pidfile
+    pid = None
     try:
         logging.info("Checking pidfile '%s'", path)
-        pid = int(open(path).read().strip())
-    except IOError, (code, text):
+        with open(path) as f:
+            pid = int(f.read().strip())
+    except FileNotFoundError:
         pid = None
-        # re-raise if the error wasn't "No such file or directory"
-        if code != errno.ENOENT:
-            raise
-            
+
     # try to kill the process
     try:
         if pid is not None:
             logging.info("Killing PID %s", pid)
             os.kill(pid, signal.SIGKILL)
-    except OSError, (code, text):
+    except OSError as e:
         # re-raise if the error wasn't "No such process"
-        if code != errno.ESRCH:
+        if e.errno != errno.ESRCH:
             raise
-                
+
 def write(path):
+    pidfile = None
     try:
         pid = os.getpid()
-        pidfile = open(path, 'wb')
+        pidfile = open(path, 'w')
         # get a non-blocking exclusive lock
         fcntl.flock(pidfile.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         # clear out the file
@@ -38,18 +38,14 @@ def write(path):
         # write the pid
         pidfile.write(str(pid))
         logging.info("Writing PID %s to '%s'", pid, path)
-    except:
-        raise
     finally:
-        try:
+        if pidfile is not None:
             pidfile.close()
-        except:
-            pass
-            
+
 def remove(path):
     try:
         # make sure we delete our pidfile
         logging.info("Removing pidfile '%s'", path)
         os.unlink(path)
-    except:
+    except OSError:
         pass

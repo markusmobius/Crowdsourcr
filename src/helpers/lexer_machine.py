@@ -1,5 +1,3 @@
-# -*- coding: future_fstrings -*-
-# Import packages
 from json import JSONEncoder
 
 class CustomEncoder(JSONEncoder):
@@ -10,7 +8,7 @@ class CustomEncoder(JSONEncoder):
             return object.__dict__
         else:
             # call base class implementation which takes care of
-            return json.JSONEncoder.default(self, object)
+            return JSONEncoder.default(self, object)
 
 
 class Status:
@@ -287,7 +285,7 @@ class Lexer:
                 # next check if there are any conditions
                 if len(self.conditions) + len(self.fragments) == 0:
                     status.error_offset = status.offset
-                    error = f"condition ending in position {status.offset} is empty"
+                    status.error = f"condition ending in position {status.offset} is empty"
                     return False
                 if depth > 0:
                     status.error_offset = status.offset
@@ -327,7 +325,7 @@ class Lexer:
                 # next check if there are any conditions
                 if len(self.conditions) + len(self.fragments) == 0:
                     status.error_offset = status.offset
-                    error = f"{op} symbol at position {status.offset} is not preceded by any conditions"
+                    status.error = f"{op} symbol at position {status.offset} is not preceded by any conditions"
                     return False
                 if self.logical == otherop:
                     status.error_offset = status.offset
