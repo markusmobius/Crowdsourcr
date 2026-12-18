@@ -26,16 +26,16 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="../_static/documentation_options.js?v=57236720"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
@@ -362,16 +362,17 @@
                   
   <section id="installation">
 <span id="id1"></span><h1>Installation<a class="headerlink" href="#installation" title="Link to this heading">#</a></h1>
-<p>Crowdsourcr is a <a class="reference external" href="https://www.python.org/">Python</a> program that uses <a class="reference external" href="http://www.mongodb.org/">MongoDB</a> and the <a class="reference external" href="https://www.tornadoweb.org/">Tornado</a>
-library.  Optionally, it may use <a class="reference external" href="http://nginx.org/">nginx</a> for load balancing across
-multiple processes and for serving static content.</p>
+<p>Crowdsourcr is a <a class="reference external" href="https://www.python.org/">Python</a> program that uses the <a class="reference external" href="https://www.tornadoweb.org/">Tornado</a> library and
+stores its data with <a class="reference external" href="https://www.sqlalchemy.org/">SQLAlchemy</a> in a <a class="reference external" href="https://www.sqlite.org/">SQLite</a> database file, so no
+database server is needed.  Optionally, it may use <a class="reference external" href="http://nginx.org/">nginx</a> for load
+balancing across multiple processes and for serving static content.</p>
 <p>For both Linux and Windows you need at least Python 3.10 and <code class="docutils literal notranslate"><span class="pre">pip</span></code>. If you have several Python versions installed you might have to select the correct one by using the command <code class="docutils literal notranslate"><span class="pre">python3</span></code> or <code class="docutils literal notranslate"><span class="pre">python3.12</span></code> instead of <code class="docutils literal notranslate"><span class="pre">python</span></code>.
-You can easily check your Python version by typing <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">--version</span></code>. Crowdsourcr requires MongoDB 4.4 or newer.</p>
+You can easily check your Python version by typing <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">--version</span></code>.</p>
 <p>Install the required Python libraries from the root directory of the project (assuming that your Python 3 installation is invoked with <code class="docutils literal notranslate"><span class="pre">python</span></code> command):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="o">-</span><span class="n">m</span> <span class="n">pip</span> <span class="n">install</span> <span class="o">-</span><span class="n">r</span> <span class="n">requirements</span><span class="o">.</span><span class="n">txt</span>
 </pre></div>
 </div>
-<p>To run the automated tests (no MongoDB server needed), additionally install <code class="docutils literal notranslate"><span class="pre">pytest</span></code> and <code class="docutils literal notranslate"><span class="pre">mongomock</span></code> and run</p>
+<p>To run the automated tests, additionally install <code class="docutils literal notranslate"><span class="pre">pytest</span></code> and run</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">cd</span> <span class="n">src</span>
 <span class="n">python</span> <span class="o">-</span><span class="n">m</span> <span class="n">pytest</span> <span class="n">tests</span>
 </pre></div>
@@ -384,9 +385,7 @@ You can easily check your Python version by typing <code class="docutils literal
 <section id="linux">
 <h2>Linux<a class="headerlink" href="#linux" title="Link to this heading">#</a></h2>
 <p>For this section, we will assume an Ubuntu installation.</p>
-<p>Make sure <a class="reference external" href="http://www.mongodb.org/">MongoDB</a> is installed and running. If it is not, follow the instructions at
-<a class="reference external" href="http://docs.mongodb.org/manual/tutorial/install-mongodb-on-ubuntu/">http://docs.mongodb.org/manual/tutorial/install-mongodb-on-ubuntu/</a>.</p>
-<p>To set up Crowdsourcr itself, copy <code class="docutils literal notranslate"><span class="pre">config/config_example.json</span></code>
+<p>To set up Crowdsourcr, copy <code class="docutils literal notranslate"><span class="pre">config/config_example.json</span></code>
 to <code class="docutils literal notranslate"><span class="pre">config/MY_CONFIG_FILENAME.json</span></code> (choose <code class="docutils literal notranslate"><span class="pre">config.json</span></code> if you do not want to specify the config filename during startup) and modify the settings.  Crowdsourcr
 uses Google OAuth2 for authentication, so you need to get Google
 OAuth2 keys from their <a class="reference external" href="https://console.developers.google.com/">developer console</a> using your Google account.  The configuration file
@@ -475,14 +474,7 @@ configuration with</p>
 </section>
 <section id="windows">
 <h2>Windows<a class="headerlink" href="#windows" title="Link to this heading">#</a></h2>
-<p>Install <a class="reference external" href="http://www.mongodb.org/">MongoDB</a>.  To set up the database, go into Mongo’s <code class="docutils literal notranslate"><span class="pre">bin</span></code>
-directory with the command promt and run</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">md</span> \<span class="n">data</span>\<span class="n">db</span>
-</pre></div>
-</div>
-<p>After this, you need to start <code class="docutils literal notranslate"><span class="pre">mongod</span></code>, which is also in the <code class="docutils literal notranslate"><span class="pre">bin</span></code>
-directory.</p>
-<p>To set up Crowdsourcr itself, copy <code class="docutils literal notranslate"><span class="pre">config/config_example.json</span></code>
+<p>To set up Crowdsourcr, copy <code class="docutils literal notranslate"><span class="pre">config/config_example.json</span></code>
 to <code class="docutils literal notranslate"><span class="pre">config/MY_CONFIG_FILENAME.json</span></code> (choose <code class="docutils literal notranslate"><span class="pre">config.json</span></code> if you do not want to specify the config filename during startup) and modify the settings.  Crowdsourcr
 uses Google OAuth2 for authentication, so you need to get Google
 OAuth2 keys from their <a class="reference external" href="https://console.developers.google.com/">developer console</a>.  The configuration file
@@ -551,6 +543,22 @@ reloading or stopping nginx)</p>
 <p>Then, with nginx set up like this, running <code class="docutils literal notranslate"><span class="pre">start_a.bat</span></code> from the
 Crowdsourcr package will start up two processes in two windows.</p>
 <p>This completes the Windows installation.</p>
+</section>
+<section id="database">
+<h2>Database<a class="headerlink" href="#database" title="Link to this heading">#</a></h2>
+<p>By default the data of a survey is stored in the SQLite file
+<code class="docutils literal notranslate"><span class="pre">data/DB_NAME.sqlite3</span></code>, where <code class="docutils literal notranslate"><span class="pre">DB_NAME</span></code> is the <code class="docutils literal notranslate"><span class="pre">db_name</span></code> from the
+config file (or <code class="docutils literal notranslate"><span class="pre">--db_name</span></code>).  The file and its tables are created on
+first start.  Several Crowdsourcr processes may share one file, for
+example the two processes of the nginx setup above; use a distinct
+<code class="docutils literal notranslate"><span class="pre">db_name</span></code> for each survey that runs at the same time.</p>
+<p>To back up a running installation use SQLite’s online backup, for example
+<code class="docutils literal notranslate"><span class="pre">sqlite3</span> <span class="pre">data/DB_NAME.sqlite3</span> <span class="pre">&quot;.backup</span> <span class="pre">backup.sqlite3&quot;</span></code>, rather than
+copying the file.</p>
+<p>To use another database supported by SQLAlchemy, such as PostgreSQL, set
+<code class="docutils literal notranslate"><span class="pre">&quot;database_url&quot;</span></code> in the config file (or <code class="docutils literal notranslate"><span class="pre">--database_url</span></code>), for example
+<code class="docutils literal notranslate"><span class="pre">postgresql+psycopg://user:password&#64;localhost/crowdsourcr</span></code>, and install
+the matching driver (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">psycopg</span></code>).</p>
 </section>
 <section id="security-notes">
 <h2>Security notes<a class="headerlink" href="#security-notes" title="Link to this heading">#</a></h2>
@@ -645,6 +653,7 @@ the configuration for Google OAuth2 authentication.</p>
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#linux">Linux</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#windows">Windows</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#database">Database</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#security-notes">Security notes</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#google-configuration">Google configuration</a></li>
 </ul>
@@ -672,8 +681,8 @@ the configuration for Google OAuth2 authentication.</p>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -706,7 +715,7 @@ the configuration for Google OAuth2 authentication.</p>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>

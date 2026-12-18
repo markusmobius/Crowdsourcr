@@ -1,10 +1,15 @@
+from sqlalchemy import select
 from models import MTurkConnection
+from database import mturk_connection
+from .bonus_controller import BonusController
+
+SETTINGS_ROW_ID = 1
 
 
 class MTurkConnectionController(object):
     def __init__(self, db):
         self.db = db
-        self.db.mturkconnections.create_index('email', unique=True)
+        self.bonus_controller = BonusController(db)
 
     def create(self, d):
         mtconn = MTurkConnection(**d)
@@ -12,20 +17,25 @@ class MTurkConnectionController(object):
         return mtconn
         
     def update(self, mtconn):
-        # self.db.mturkconnections.update({'email' : mtconn.email}, 
-        #                                 {'$set' : mtconn.serialize()},
-        #                                 upsert=True )
-        self.db.mturkconnections.update_one({},
-                                            {'$set' : mtconn.serialize()},
-                                            upsert=True )
+        with self.db.write() as conn:
+            current = conn.scalar(select(mturk_connection.c.settings).where(mturk_connection.c.id == SETTINGS_ROW_ID))
+            if current is None:
+                conn.execute(mturk_connection.insert().values(id=SETTINGS_ROW_ID, settings=mtconn.serialize()))
+            else:
+                conn.execute(mturk_connection.update().where(mturk_connection.c.id == SETTINGS_ROW_ID)
+                             .values(settings={**current, **mtconn.serialize()}))
+
+    def get_settings(self):
+        """The stored settings as a dict, or None before they have been saved."""
+        with self.db.read() as conn:
+            return conn.scalar(select(mturk_connection.c.settings).where(mturk_connection.c.id == SETTINGS_ROW_ID))
 
     def get_hit_id(self) :
-        d = self.db.mturkconnections.find_one({})
+        d = self.get_settings()
         return d['hitid'] if d else None
 
     def get_by_email(self, email=None, environment="development"):
-        #d = self.db.mturkconnections.find_one({'email' : email})
-        d = self.db.mturkconnections.find_one({})
+        d = self.get_settings()
         if not d:
             return None
         else:
@@ -41,20 +51,16 @@ class MTurkConnectionController(object):
 
     async def end_run_async(self, email=None, bonus={}, environment="development") :
         mt_conn = self.get_by_email(email=email, environment=environment)
-        ap_sel = self.db.paid_bonus.find()
-        already_paid = [a['workerid'] for a in ap_sel]
+        already_paid = self.bonus_controller.get_paid_workers()
         paid_bonus = await mt_conn.end_run_async(bonus=bonus, already_paid=already_paid)
-        for pb_info in paid_bonus :
-            self.db.paid_bonus.insert_one(pb_info)
+        self.bonus_controller.add_paid_bonuses(paid_bonus)
         self.update(mt_conn)
 
     def get_all(self, environment="development"):
-        d = self.db.mturkconnections.find()
+        d = self.get_settings()
         if d :
-            for c in d:
-                c['environment']=environment
-                mtconn = MTurkConnection.deserialize(c)
-                yield mtconn
+            d['environment']=environment
+            yield MTurkConnection.deserialize(d)
         
     def make_payments(self, email=None, environment="development"):
         from controllers import CHITController

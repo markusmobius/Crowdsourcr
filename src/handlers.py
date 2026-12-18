@@ -60,9 +60,6 @@ class BaseHandler(tornado.web.RequestHandler):
     def logging(self) :
         return self.application.logging
     @property
-    def db(self) :
-        return self.application.db
-    @property
     def currentstatus_controller(self):
         return self.application.currentstatus_controller
     @property
@@ -95,6 +92,9 @@ class BaseHandler(tornado.web.RequestHandler):
     @property
     def event_controller(self):
         return self.application.event_controller
+    @property
+    def bonus_controller(self):
+        return self.application.bonus_controller
     @property
     def request_protocol(self):
         return request_protocol(self.request)
@@ -340,15 +340,7 @@ class RecruitingEndHandler(BaseHandler):
             possible_bonus_points = self.chit_controller.getMaxBonusPoints()
             #now calculate raw bonus points
             worker_bonus_info =  helpers.calculate_worker_bonus_info(possible_bonus_points, bonusDetails, moduleVarnameValuetype)
-            self.db.bonus_info.drop()
-            for wid, info in worker_bonus_info.items() :
-                self.db.bonus_info.insert_one({'workerid' : wid,
-                                               'percent' : info['pct'],
-                                               'explanation' : info['exp'],
-                                               'possible' : info['poss'],
-                                               'earned' : info['earn'],
-                                               'rawpct' : info['rawpct'],
-                                               'best' : info['best']})
+            self.bonus_controller.replace_bonus_info(worker_bonus_info)
             # if the following is set to True crowdsourcer will normalize the
             # bonus of the best performer for 100% and scale up all other
             # bonuses proportionally
@@ -370,8 +362,8 @@ class BonusInfoHandler(BaseHandler) :
     @admin_required
     def get(self) :
         self.set_header ('Content-Disposition', 'attachment; filename=bonusinfo.json')
-        bi = self.db.bonus_info.find()
-        pb = self.db.paid_bonus.find()
+        bi = self.bonus_controller.get_bonus_info()
+        pb = self.bonus_controller.get_paid_bonuses()
         resp = {d['workerid'] :
                 {'percent' : d['percent'],
                  'explanation' : d['explanation'],
@@ -384,7 +376,7 @@ class BonusInfoHandler(BaseHandler) :
                 for d in bi}
         total_workers = 0
         total_bonuses = 0
-        connection_info = self.db.mturkconnections.find_one({}) or {}
+        connection_info = self.mturkconnection_controller.get_settings() or {}
         for d in pb :
             total_workers += 1
             total_bonuses += d['amount']
@@ -505,7 +497,7 @@ class AdminInfoHandler(BaseHandler):
                           'events' : [{'date' : email.utils.formatdate(calendar.timegm(e['date'].utctimetuple()),
                                                                        usegmt=True),
                                        'event' : e['event']}
-                                      for e in self.event_controller.get_events()[-8:]],
+                                      for e in self.event_controller.get_events(limit=8)],
                           'turkinfo' : turk_info,
                           'turkbalance' : turk_balance})
 
@@ -593,12 +585,8 @@ class CHITViewHandler(BaseHandler):
                                 if len(frags)!=3:
                                     has_error=True
                                 else:
-                                    docs = self.db.cresponses.find({"$and":[{'workerid' : workerid},{'hitid' : chit.hitid},{'taskid':frags[0]}]}).sort('submitted')
-                                    lastDoc=None
-                                    for d in docs:
-                                        lastDoc=d
-                                    if lastDoc!=None:
-                                        response=lastDoc["response"]
+                                    response = self.cresponse_controller.get_latest_response(workerid, chit.hitid, frags[0])
+                                    if response!=None:
                                         for module in response:
                                             if module["name"]==frags[1]:
                                                 for q in module["responses"]:
@@ -614,12 +602,12 @@ class CHITViewHandler(BaseHandler):
                     if validSurvey:
                         #survey is valid - mark responses with 1 (valid submission)
                         #print("VALID SURVEY")
-                        self.db.cresponses.update_many({'hitid' : chit.hitid, 'workerid':workerid},{'$set' : {'submitStatus' : 1}})
+                        self.cresponse_controller.set_submit_status(chit.hitid, workerid, 1)
                         completed_chit_info = self.chit_controller.add_completed_hit(chit=chit, worker_id=workerid)
                     else: 
                         #survey is invalid - mark responses with 2 (invalid submission)
                         #print("INVALID SURVEY")
-                        self.db.cresponses.update_many({'hitid' : chit.hitid, 'workerid':workerid},{'$set' : {'submitStatus' : 2}})
+                        self.cresponse_controller.set_submit_status(chit.hitid, workerid, 2)
                         completed_chit_info = self.chit_controller.add_completed_hit_validation_notpassed(chit=chit, worker_id=workerid)
                     self.currentstatus_controller.remove(workerid)
                     self.return_json({'completed_hit':True,
@@ -644,8 +632,7 @@ class CHITViewHandler(BaseHandler):
                 else:
                     completed_hits = self.cresponse_controller.get_hits_for_worker(workerid)
                     outstanding_hits = self.currentstatus_controller.outstanding_hits()
-                    sh = self.db.workerpings.find().sort([('lastping',1)])
-                    stale_hits = [s for s in sh if self.chit_controller.get_chit_by_id(s['hitid'])]
+                    stale_hits = [s for s in self.currentstatus_controller.get_pings() if self.chit_controller.get_chit_by_id(s['hitid'])]
                     nexthit = self.chit_controller.get_next_chit_id(exclusions=completed_hits, workerid=workerid, outstanding_hits=outstanding_hits, stale_hits=stale_hits)
                     if nexthit == None :
                         self.logging.info('no next hit')
@@ -663,10 +650,7 @@ class WorkerPingHandler(BaseHandler) :
         workerid = self.get_session_cookie('workerid')
         existing_status = self.currentstatus_controller.get_current_status(workerid)
         if existing_status :
-            self.db.workerpings.replace_one({'hitid' : existing_status['hitid']},
-                                            {'hitid' : existing_status['hitid'],
-                                             'lastping' : utcnow()},
-                                            upsert=True)
+            self.currentstatus_controller.record_ping(existing_status['hitid'])
         self.finish()
 
 # https://workersandbox.mturk.com/mturk/continue?hitId=2CQU98JHSTLB3ZGMPO0IRBJEK6HQEE
@@ -742,12 +726,8 @@ class CResponseHandler(BaseHandler):
                             if len(frags)!=3:
                                 has_error=True
                             else:
-                                docs = self.db.cresponses.find({"$and":[{'workerid' : worker_id},{'hitid' : chit.hitid},{'taskid':frags[0]}]}).sort('submitted')
-                                lastDoc=None
-                                for d in docs:
-                                    lastDoc=d
-                                if lastDoc!=None:
-                                    response=lastDoc["response"]
+                                response = self.cresponse_controller.get_latest_response(worker_id, chit.hitid, frags[0])
+                                if response!=None:
                                     for module in response:
                                         if module["name"]==frags[1]:
                                             for q in module["responses"]:

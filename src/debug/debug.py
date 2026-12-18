@@ -1,12 +1,15 @@
-import pymongo
 import os
 import sys
+
+from sqlalchemy import select, update
 
 import Settings
  
 sys.path.insert(0, Settings.CONFIG_PATH)
 import app_config
 sys.path.pop(0)
+from app import database_url
+from database import Database, modules, tasks
 config_filename="config_jared.json.production"
 do_implement=False
  
@@ -27,40 +30,27 @@ def mapIsoName(name):
 
 def main():
     app_config.populate_config(config_filename)
-    db = pymongo.MongoClient()[app_config.db_name]
-    print("MODULES:")  
-    d=db.ctypes.find({},{'name':1})
-    for row in d:
-        isoName=mapIsoName(row["name"])
-        if isoName!=None:
-            query = { "name": row["name"] }
-            newvalues = { "$set": { "isomorphicModule": isoName } }
+    db = Database(database_url())
+    with db.write() as conn:
+        print("MODULES:")
+        for name in conn.scalars(select(modules.c.name)).all():
+            isoName=mapIsoName(name)
             if do_implement:
-                db.ctypes.update_one(query, newvalues)  
-            print("setting isomorphicModule of module "+row["name"]+" to "+isoName)
-        else:
-            query = { "name": row["name"] }
-            newvalues = { "$set": { "isomorphicModule": None } }
-            if do_implement:
-                db.ctypes.update_one(query, newvalues)  
-            print("skipping module "+row["name"])
+                conn.execute(update(modules).where(modules.c.name == name).values(isomorphic_module=isoName))
+            if isoName!=None:
+                print("setting isomorphicModule of module "+name+" to "+isoName)
+            else:
+                print("skipping module "+name)
 
-    print("TASKS:")  
-    d=db.ctasks.find({},{'taskid':1})
-    for row in d:
-        isoName=mapIsoName(row["taskid"])
-        if isoName!=None:
-            query = { "taskid": row["taskid"] }
-            newvalues = { "$set": { "isomorphicTask": isoName } }
+        print("TASKS:")
+        for taskid in conn.scalars(select(tasks.c.taskid)).all():
+            isoName=mapIsoName(taskid)
             if do_implement:
-                db.ctasks.update_one(query, newvalues)  
-            print("setting isomorphicTask of task "+row["taskid"]+" to "+isoName)
-        else:
-            query = { "taskid": row["taskid"] }
-            newvalues = { "$set": { "isomorphicTask": None } }
-            if do_implement:
-                db.ctasks.update_one(query, newvalues)  
-            print("skipping task "+row["taskid"])
+                conn.execute(update(tasks).where(tasks.c.taskid == taskid).values(isomorphic_task=isoName))
+            if isoName!=None:
+                print("setting isomorphicTask of task "+taskid+" to "+isoName)
+            else:
+                print("skipping task "+taskid)
 
 if __name__ == "__main__":
     main()

@@ -1,16 +1,23 @@
+import datetime
 import io
 import json
+import os
+import tempfile
+import threading
 import urllib.parse
-import uuid
 import zipfile
 from http.cookies import SimpleCookie
 
-import mongomock
 import tornado.testing
 import tornado.web
+from sqlalchemy import func, select
 
 import app_config
+import database
 from app import Application
+from controllers import CHITController
+from database import Database
+from helpers import utcnow
 
 SURVEY_XML = b"""<xml>
   <modules>
@@ -45,9 +52,17 @@ SURVEY_XML = b"""<xml>
 
 class CrowdsourcrTestCase(tornado.testing.AsyncHTTPTestCase):
     def get_app(self):
-        self.db = mongomock.MongoClient()['test_' + uuid.uuid4().hex]
+        self.db = Database('sqlite://')
         self.cookies = {}
         return Application(db=self.db)
+
+    def insert(self, table, **values):
+        with self.db.write() as conn:
+            conn.execute(table.insert().values(**values))
+
+    def count(self, table, *criteria):
+        with self.db.read() as conn:
+            return conn.scalar(select(func.count()).select_from(table).where(*criteria))
 
     def login_admin(self, email='super@example.com'):
         signed = tornado.web.create_signed_value(app_config.cookie_secret, 'admin_email', email)
@@ -83,19 +98,19 @@ class CrowdsourcrTestCase(tornado.testing.AsyncHTTPTestCase):
                             headers={'Content-Type' : 'multipart/form-data; boundary=' + boundary})
 
     def test_admin_endpoints_reject_anonymous_users(self):
-        self.db.chits.insert_one({'hitid' : 'existing'})
+        self.insert(database.hits, hitid='existing', tasks=[], taskconditions=[])
         for path in ('/admin/download/', '/admin/bonusinfo/', '/admin/hits/', '/admin/tasks/t1', '/types/view/about'):
             self.assertEqual(self.request('GET', path).code, 403, path)
         self.assertEqual(self.upload_survey().code, 403)
         self.assertEqual(self.request('POST', '/admin/recruit/begin/').code, 403)
-        self.assertEqual(self.db.chits.count_documents({'hitid' : 'existing'}), 1)
+        self.assertEqual(self.count(database.hits, database.hits.c.hitid == 'existing'), 1)
 
     def test_superadmin_endpoints_reject_regular_admins(self):
-        self.db.admin.insert_one({'email' : 'admin@example.com'})
+        self.insert(database.admins, email='admin@example.com')
         self.login_admin('admin@example.com')
         self.assertEqual(self.request('GET', '/admin/hits/').code, 200)
         self.assertEqual(self.request('POST', '/admin/new/', data={'data' : json.dumps({'email' : 'x@example.com'})}).code, 403)
-        self.assertIsNone(self.db.admin.find_one({'email' : 'x@example.com'}))
+        self.assertEqual(self.count(database.admins, database.admins.c.email == 'x@example.com'), 0)
 
     def test_post_without_xsrf_token_is_rejected(self):
         response = self.request('POST', '/worker/login/', data={'workerid' : 'W1'}, xsrf=False)
@@ -106,7 +121,7 @@ class CrowdsourcrTestCase(tornado.testing.AsyncHTTPTestCase):
         response = self.request('POST', '/HIT/view/', data={'force' : 'true', 'hitid' : 'h1', 'workerid' : 'VICTIM'})
         self.assertEqual(response.code, 403)
         self.assertNotIn('workerid', self.cookies)
-        self.assertIsNone(self.db.currentstatus.find_one({'workerid' : 'VICTIM'}))
+        self.assertEqual(self.count(database.current_status, database.current_status.c.workerid == 'VICTIM'), 0)
 
     def test_admin_info_without_login(self):
         response = self.request('GET', '/admin/info/')
@@ -120,17 +135,36 @@ class CrowdsourcrTestCase(tornado.testing.AsyncHTTPTestCase):
         self.assertIn('SameSite=Lax', set_cookie)
 
     def test_convert_pending_to_extra_moves_only_expired_entries_once(self):
-        import datetime
-        from helpers import utcnow
         now = utcnow()
-        self.db.mturkconnections.insert_one({'invalidReplacementIntervalSeconds' : 600})
-        self.db.chits.insert_one({'hitid' : 'h', 'tasks' : [], 'num_pending_extra_assignments' : 2, 'num_extra_assignments' : 0,
-                                  'pending_extra_assignments' : [now - datetime.timedelta(hours=1), now]})
         controller = self._app.chit_controller
+        self.insert(database.mturk_connection, id=1, settings={'invalidReplacementIntervalSeconds' : 600})
+        controller.create({'hitid' : 'h', 'tasks' : [], 'pending_extra_assignments' : [now - datetime.timedelta(hours=1), now]})
         self.assertEqual(controller.convert_pending_to_extra(), 1)
         self.assertEqual(controller.convert_pending_to_extra(), 0)
-        chit = self.db.chits.find_one({'hitid' : 'h'})
-        self.assertEqual((chit['num_pending_extra_assignments'], chit['num_extra_assignments'], len(chit['pending_extra_assignments'])), (1, 1, 1))
+        chit = controller.get_chit_by_id('h')
+        self.assertEqual((chit.num_pending_extra_assignments, chit.num_extra_assignments, chit.pending_extra_assignments), (1, 1, [now]))
+
+    def test_next_hit_follows_upload_order_and_exclusions(self):
+        controller = self._app.chit_controller
+        for hitid, exclusions in (('b', []), ('a', ['b']), ('c', [])):
+            controller.create({'hitid' : hitid, 'tasks' : ['t'], 'exclusions' : exclusions})
+        self.assertEqual(controller.get_next_chit_id(), 'b')
+        self.assertEqual(controller.get_next_chit_id(outstanding_hits=['b']), 'a')
+        self.assertEqual(controller.get_next_chit_id(exclusions=['b'], outstanding_hits=['b']), 'c')
+        controller.add_completed_hit(chit=controller.get_chit_by_id('b'), worker_id='W1')
+        self.assertEqual(controller.get_next_chit_id(), 'a')
+        stale = [{'hitid' : 'a', 'lastping' : utcnow() - datetime.timedelta(minutes=5)}]
+        self.assertEqual(controller.get_next_chit_id(outstanding_hits=['a', 'c'], stale_hits=stale), 'a')
+
+    def test_secret_code_matches_only_valid_completions(self):
+        controller = self._app.chit_controller
+        controller.create({'hitid' : 'h', 'tasks' : ['t']})
+        chit = controller.get_chit_by_id('h')
+        code = controller.add_completed_hit(chit=chit, worker_id='W1')['turk_verify_code']
+        bad_code = controller.add_completed_hit_validation_notpassed(chit=chit, worker_id='W2')['turk_verify_code']
+        self.assertTrue(CHITController.secret_code_matches(db=self.db, worker_id='W1', secret_code=code))
+        self.assertFalse(CHITController.secret_code_matches(db=self.db, worker_id='W1', secret_code=bad_code))
+        self.assertFalse(CHITController.secret_code_matches(db=self.db, worker_id='W2', secret_code=bad_code))
 
     def test_survey_upload_worker_flow_and_download(self):
         self.login_admin()
@@ -169,3 +203,38 @@ class CrowdsourcrTestCase(tornado.testing.AsyncHTTPTestCase):
             rows = zf.read('question_responses.tsv').decode('utf8').splitlines()
         self.assertIn('h1\tt1\tWORKER1\tabout\tsummary\tcaf\u00e9 page', rows)
         self.assertIn('h1\tt1\tWORKER1\tabout\tlink\texample.com/a', rows)
+
+        # uploading a new survey clears worker data but keeps the event log
+        self.assertEqual(json.loads(self.upload_survey().body), {'success' : True})
+        info = json.loads(self.request('GET', '/admin/info/').body)
+        self.assertEqual((info['hitinfo']['num_hits'], info['hitinfo']['num_completed_hits'], info['hitinfo']['num_completed_tasks']), (1, 0, 0))
+        self.assertEqual([e['event'] for e in info['events']], ['Uploaded: survey.xml', 'Uploaded: survey.xml'])
+
+
+def test_processes_sharing_a_sqlite_file_do_not_lose_writes():
+    # two engines on one file behave like two app processes behind nginx
+    with tempfile.TemporaryDirectory() as tmp:
+        url = 'sqlite:///' + os.path.join(tmp, 'shared.sqlite3')
+        dbs = [Database(url), Database(url)]
+        try:
+            CHITController(dbs[0]).create({'hitid' : 'h', 'tasks' : ['t'], 'invalidRetries' : 50})
+            chit = CHITController(dbs[0]).get_chit_by_id('h')
+            errors = []
+            def submit_failed_hits(db):
+                try:
+                    for _ in range(40):
+                        CHITController(db).add_completed_hit_validation_notpassed(chit=chit, worker_id='W')
+                except Exception as x:
+                    errors.append(x)
+            threads = [threading.Thread(target=submit_failed_hits, args=(db,)) for db in dbs]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join()
+            assert errors == []
+            chit = CHITController(dbs[1]).get_chit_by_id('h')
+            assert len(chit.completed_hits_validation_notpassed) == 80
+            assert len(chit.pending_extra_assignments) == 50
+        finally:
+            for db in dbs:
+                db.dispose()

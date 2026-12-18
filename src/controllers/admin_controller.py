@@ -1,13 +1,14 @@
 import models
 import app_config
+from sqlalchemy import select
+from database import admins
 
 class AdminController(object):
     def __init__(self, db) :
         self.db = db
-        self.db.admin.create_index('email', unique=True)
     def get_emails(self) :
-        res = self.db.admin.find({}, {'email' : True})
-        return [r['email'] for r in res]
+        with self.db.read() as conn :
+            return list(conn.scalars(select(admins.c.email).order_by(admins.c.email)))
     def get_by_email(self, email) :
         if not email :
             return None
@@ -16,14 +17,17 @@ class AdminController(object):
             return self.create({'email' : email})
         return a
     def _get_by_email(self, email) :
-        d = self.db.admin.find_one({'email' : email})
-        return models.Admin.from_dict(d) if d else None
+        with self.db.read() as conn :
+            found = conn.scalar(select(admins.c.email).where(admins.c.email == email))
+        return models.Admin(found) if found else None
     def create(self, d) :
         email = str(d.get('email', '')).strip()
         if not email :
             raise ValueError("Admin email is required.")
-        c = models.Admin(email)
-        self.db.admin.update_one({'email' : c.email}, {'$set' : c.to_dict()}, upsert=True)
-        return c
+        with self.db.write() as conn :
+            if conn.scalar(select(admins.c.email).where(admins.c.email == email)) is None :
+                conn.execute(admins.insert().values(email=email))
+        return models.Admin(email)
     def remove(self, d) :
-        self.db.admin.delete_one({'email' : d.get('email')})
+        with self.db.write() as conn :
+            conn.execute(admins.delete().where(admins.c.email == d.get('email')))

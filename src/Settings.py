@@ -11,6 +11,7 @@ TMP_PATH = os.path.join(DIRNAME, '..', 'tmp')
 LOG_PATH = os.path.join(DIRNAME, '..', 'log')
 PIDFILE_PATH = os.path.join(DIRNAME, '..', 'pid')
 CONFIG_PATH = os.path.join(DIRNAME, '..', 'config')
+DATA_PATH = os.path.join(DIRNAME, '..', 'data')
 
 os.makedirs(TMP_PATH, exist_ok=True)
 

@@ -6,6 +6,7 @@ __pycache__/
 tmp/*
 log/*
 pid/*
+data/*
 doc_sphinx/_build/*
 config/*
 config/daemons_config.py

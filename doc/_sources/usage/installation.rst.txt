@@ -3,24 +3,26 @@
 Installation
 ============
 
-Crowdsourcr is a Python_ program that uses MongoDB_ and the Tornado_
-library.  Optionally, it may use nginx_ for load balancing across
-multiple processes and for serving static content.
+Crowdsourcr is a Python_ program that uses the Tornado_ library and
+stores its data with SQLAlchemy_ in a SQLite_ database file, so no
+database server is needed.  Optionally, it may use nginx_ for load
+balancing across multiple processes and for serving static content.
 
 .. _Python: https://www.python.org/
-.. _MongoDB: http://www.mongodb.org/
 .. _Tornado: https://www.tornadoweb.org/
+.. _SQLAlchemy: https://www.sqlalchemy.org/
+.. _SQLite: https://www.sqlite.org/
 .. _nginx: http://nginx.org/
 
 For both Linux and Windows you need at least Python 3.10 and ``pip``. If you have several Python versions installed you might have to select the correct one by using the command ``python3`` or ``python3.12`` instead of ``python``. 
-You can easily check your Python version by typing ``python --version``. Crowdsourcr requires MongoDB 4.4 or newer.
+You can easily check your Python version by typing ``python --version``.
 
 Install the required Python libraries from the root directory of the project (assuming that your Python 3 installation is invoked with ``python`` command):
 ::
 
  python -m pip install -r requirements.txt
 
-To run the automated tests (no MongoDB server needed), additionally install ``pytest`` and ``mongomock`` and run
+To run the automated tests, additionally install ``pytest`` and run
 ::
 
  cd src
@@ -40,10 +42,7 @@ Linux
 
 For this section, we will assume an Ubuntu installation.
 
-Make sure MongoDB_ is installed and running. If it is not, follow the instructions at 
-`<http://docs.mongodb.org/manual/tutorial/install-mongodb-on-ubuntu/>`_.
-
-To set up Crowdsourcr itself, copy ``config/config_example.json``
+To set up Crowdsourcr, copy ``config/config_example.json``
 to ``config/MY_CONFIG_FILENAME.json`` (choose ``config.json`` if you do not want to specify the config filename during startup) and modify the settings.  Crowdsourcr
 uses Google OAuth2 for authentication, so you need to get Google
 OAuth2 keys from their `developer console
@@ -144,16 +143,7 @@ This completes the Linux installation.
 Windows
 -------
 
-Install MongoDB_.  To set up the database, go into Mongo's ``bin``
-directory with the command promt and run
-::
-
- md \data\db
-
-After this, you need to start ``mongod``, which is also in the ``bin``
-directory.
-
-To set up Crowdsourcr itself, copy ``config/config_example.json``
+To set up Crowdsourcr, copy ``config/config_example.json``
 to ``config/MY_CONFIG_FILENAME.json`` (choose ``config.json`` if you do not want to specify the config filename during startup) and modify the settings.  Crowdsourcr
 uses Google OAuth2 for authentication, so you need to get Google
 OAuth2 keys from their `developer console
@@ -233,6 +223,25 @@ Then, with nginx set up like this, running ``start_a.bat`` from the
 Crowdsourcr package will start up two processes in two windows.
 
 This completes the Windows installation.
+
+Database
+--------
+
+By default the data of a survey is stored in the SQLite file
+``data/DB_NAME.sqlite3``, where ``DB_NAME`` is the ``db_name`` from the
+config file (or ``--db_name``).  The file and its tables are created on
+first start.  Several Crowdsourcr processes may share one file, for
+example the two processes of the nginx setup above; use a distinct
+``db_name`` for each survey that runs at the same time.
+
+To back up a running installation use SQLite's online backup, for example
+``sqlite3 data/DB_NAME.sqlite3 ".backup backup.sqlite3"``, rather than
+copying the file.
+
+To use another database supported by SQLAlchemy, such as PostgreSQL, set
+``"database_url"`` in the config file (or ``--database_url``), for example
+``postgresql+psycopg://user:password@localhost/crowdsourcr``, and install
+the matching driver (``pip install psycopg``).
 
 Security notes
 --------------

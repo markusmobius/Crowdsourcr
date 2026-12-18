@@ -12,6 +12,7 @@ google = {}
 port = 8080
 environment = "development"
 db_name = "news_crowdsourcing"
+database_url = None
 make_payments = True
 cookie_secret = None
 
@@ -39,6 +40,7 @@ def populate_config(filename):
     global port
     global environment
     global db_name
+    global database_url
     global make_payments
     global cookie_secret
     global aws
@@ -51,6 +53,7 @@ def populate_config(filename):
     port = data["port"]
     environment = data.get("environment", environment)
     db_name = data["db_name"]
+    database_url = data.get("database_url") or None
     make_payments = data["make_payments"]
     aws = data["aws"]
     cookie_secret = data.get("cookie_secret") or _load_or_create_cookie_secret()

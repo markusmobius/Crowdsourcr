@@ -1,20 +1,38 @@
+from sqlalchemy import select
 from models import CType
+from database import modules
+
+def _row_to_dict(row) :
+    return {'name' : row.name,
+            'header' : row.header,
+            'contentUpdate' : row.content_update,
+            'isomorphicModule' : row.isomorphic_module,
+            'questions' : row.questions}
 
 class CTypeController(object) :
     def __init__(self, db) :
         self.db = db
-        self.db.ctypes.create_index('name', unique=True)
     def get_names(self) :
-        res = self.db.ctypes.find({}, {'name' : True})
-        return [r['name'] for r in res]
+        with self.db.read() as conn :
+            return list(conn.scalars(select(modules.c.name)))
+    def get_all_dicts(self) :
+        with self.db.read() as conn :
+            return {r.name : _row_to_dict(r) for r in conn.execute(select(modules))}
     def get_by_name(self, name) :
-        d = self.db.ctypes.find_one({'name' : name})
-        return CType.from_dict(d) if d else None
+        with self.db.read() as conn :
+            row = conn.execute(select(modules).where(modules.c.name == name)).first()
+        return CType.from_dict(_row_to_dict(row)) if row else None
     def get_by_names(self, names) :
         return {name : self.get_by_name(name) for name in names}
     def create(self, d) :
         c = CType.from_dict(d)
-        self.db.ctypes.insert_one(c.to_dict())
+        d = c.to_dict()
+        with self.db.write() as conn :
+            conn.execute(modules.insert().values(name=d['name'],
+                                                 header=d['header'],
+                                                 content_update=d['contentUpdate'],
+                                                 isomorphic_module=d['isomorphicModule'],
+                                                 questions=d['questions']))
         return c
     def evaluate_module_conditions(self, module_responses={}):
         # module -> workerid -> {varname: response_value}
@@ -22,31 +40,32 @@ class CTypeController(object) :
     def getModuleVarnameValuetype(self):
         #create crosswalk from module->varname->valuetype
         crosswalk={}
-        d=self.db.ctypes.find({},{'name':1,'questions':1})
-        for row in d:
-            crosswalk[row['name']]={}
-            for question in row['questions']:
-                crosswalk[row['name']][question['varname']]={"valuetype":question['valuetype'],"aprioripermissable":[]}
+        with self.db.read() as conn :
+            rows = conn.execute(select(modules.c.name, modules.c.questions)).all()
+        for row in rows:
+            crosswalk[row.name]={}
+            for question in row.questions:
+                crosswalk[row.name][question['varname']]={"valuetype":question['valuetype'],"aprioripermissable":[]}
                 if question['valuetype']=="categorical":
                     for c in question['content']:
                         if 'aprioripermissable' in c:
                             if c['aprioripermissable']==True:
-                                crosswalk[row['name']][question['varname']]["aprioripermissable"].append(c['value'])
+                                crosswalk[row.name][question['varname']]["aprioripermissable"].append(c['value'])
         return crosswalk
     def getIsoModules(self):
         isoModules=dict()
-        d=self.db.ctypes.find({},{'name':1,'isomorphicModule':1})
-        for row in d:
-            if "isomorphicModule" in row:
-                if row["isomorphicModule"]!=None:
-                    m1=row["name"]
-                    m2=row["isomorphicModule"]
-                    if m1 not in isoModules:
-                        isoModules[m1]=set()
-                    if m2 not in isoModules:
-                        isoModules[m2]=set()
-                    isoModules[m1].add(m2)
-                    isoModules[m2].add(m1)
+        with self.db.read() as conn :
+            rows = conn.execute(select(modules.c.name, modules.c.isomorphic_module)
+                                .where(modules.c.isomorphic_module.is_not(None))).all()
+        for row in rows:
+            m1=row.name
+            m2=row.isomorphic_module
+            if m1 not in isoModules:
+                isoModules[m1]=set()
+            if m2 not in isoModules:
+                isoModules[m2]=set()
+            isoModules[m1].add(m2)
+            isoModules[m2].add(m1)
         #now we augment modules to make sets complete (including indirect maps)
         augmentedIsoModules=dict()
         for module in isoModules:

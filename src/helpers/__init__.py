@@ -7,5 +7,5 @@ from .jaccard_machine import Jaccard
 
 
 def utcnow():
-    """Current UTC time as a naive datetime, matching what PyMongo returns for stored dates."""
+    """Current UTC time as a naive datetime; all stored dates are naive UTC."""
     return datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)

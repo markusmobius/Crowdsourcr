@@ -3,7 +3,6 @@ import os
 import sys
 import traceback
 
-import pymongo
 import tornado.httpserver
 import tornado.ioloop
 import tornado.options
@@ -16,7 +15,8 @@ from tornado.options import define, options
 define('config', default="config.json", help="JSON file (in the config directory) with config parameters such as Google authentication, AWS mTurk parameters, port, environment, and database", type=str)
 define('environment', default=None, help="server environment (development or production); overrides the config file", type=str)
 define('port', default=None, help="port to listen on; overrides the config file", type=int)
-define('db_name', default=None, help="MongoDB database name; overrides the config file", type=str)
+define('db_name', default=None, help="database name, stored as data/DB_NAME.sqlite3; overrides the config file", type=str)
+define('database_url', default=None, help="SQLAlchemy database URL; takes precedence over db_name; overrides the config file", type=str)
 define('make_payments', default=None, help="whether this process approves MTurk assignments; overrides the config file", type=bool)
 define('drop', default="", help="pass REALLYREALLY to drop the db", type=str)
 define('daemonize', default=False, help="set whether this process should run as a daemon (linux/unix-only)", type=bool)
@@ -27,11 +27,19 @@ sys.path.pop(0)
 
 import controllers
 import handlers
+from database import Database
+
+
+def database_url():
+    if app_config.database_url :
+        return app_config.database_url
+    os.makedirs(Settings.DATA_PATH, exist_ok=True)
+    return 'sqlite:///' + os.path.abspath(os.path.join(Settings.DATA_PATH, app_config.db_name + '.sqlite3'))
 
 
 class Application(tornado.web.Application):
     def __init__(self, db=None):
-        self.db = db if db is not None else pymongo.MongoClient()[app_config.db_name]
+        self.db = db if db is not None else Database(database_url())
 
         settings = {
             "template_path":Settings.TEMPLATE_PATH,
@@ -94,6 +102,7 @@ class Application(tornado.web.Application):
         self.cresponse_controller = controllers.CResponseController(self.db)
         self.mturkconnection_controller = controllers.MTurkConnectionController(self.db)
         self.event_controller = controllers.EventController(self.db)
+        self.bonus_controller = controllers.BonusController(self.db)
         self.periodic_callbacks = []
 
     @property
@@ -112,7 +121,7 @@ class Application(tornado.web.Application):
         self.periodic_callbacks.append(pc)
 
     async def _make_payments(self):
-        # boto3 and pymongo are blocking, so run them off the event loop
+        # boto3 and the database driver are blocking, so run them off the event loop
         self.logging.info("Attempting automatic payments.")
         try :
             await tornado.ioloop.IOLoop.current().run_in_executor(
@@ -136,7 +145,9 @@ class Application(tornado.web.Application):
 
 
 def drop_database():
-    pymongo.MongoClient().drop_database(app_config.db_name)
+    db = Database(database_url())
+    db.drop_all()
+    db.dispose()
     print("Cleared.")
 
 
@@ -182,7 +193,7 @@ def start_as_daemon() :
 
 
 def apply_command_line_overrides():
-    for name in ('environment', 'port', 'db_name', 'make_payments'):
+    for name in ('environment', 'port', 'db_name', 'database_url', 'make_payments'):
         value = getattr(options, name)
         if value is not None:
             setattr(app_config, name, value)

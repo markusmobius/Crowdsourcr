@@ -1,20 +1,27 @@
+from sqlalchemy import func, select
 from models import SET
+from database import set_members
 
 class SetController(object):
     def __init__(self, db):
         self.db = db
-        self.db.sets.create_index('name', unique=False)
     def create(self, d):
         set = SET.deserialize(d)
-        self.db.sets.insert_one(set.serialize())
+        with self.db.write() as conn :
+            conn.execute(set_members.insert().values(**set.serialize()))
         return set
     def get_sets_names(self) :
-        return [r['name'] for r in self.db.sets.find({}, {'name' : 1})]
+        with self.db.read() as conn :
+            return list(conn.scalars(select(set_members.c.name).order_by(set_members.c.id)))
     def get_set_count(self) :
-        return self.db.sets.count_documents({})
+        with self.db.read() as conn :
+            return conn.scalar(select(func.count()).select_from(set_members))
     def get_set_by_name(self, name):
-        d = self.db.sets.find_one({'name' : name})
-        set = SET.deserialize(d)
-        return set
+        with self.db.read() as conn :
+            row = conn.execute(select(set_members.c.name, set_members.c.member)
+                               .where(set_members.c.name == name).order_by(set_members.c.id)).mappings().first()
+        return SET.deserialize(dict(row)) if row else None
     def get_set_members(self,name):
-        return [r['member'] for r in self.db.sets.find({'name':name})]
+        with self.db.read() as conn :
+            return list(conn.scalars(select(set_members.c.member)
+                                     .where(set_members.c.name == name).order_by(set_members.c.id)))

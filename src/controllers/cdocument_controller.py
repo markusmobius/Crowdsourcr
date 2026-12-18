@@ -1,11 +1,15 @@
+from sqlalchemy import select
+from database import documents
+
 class CDocumentController(object):
     def __init__(self, db):
         self.db = db
-        self.db.cdocs.create_index('name', unique=True)
     def create(self, name, d):
-        self.db.cdocs.insert_one({'name' : name, 'content' : d})
+        with self.db.write() as conn :
+            conn.execute(documents.insert().values(name=name, content=d))
     def get_document_by_name(self, name):
-        d = self.db.cdocs.find_one({'name' : name})
-        if d is None :
+        with self.db.read() as conn :
+            row = conn.execute(select(documents.c.content).where(documents.c.name == name)).first()
+        if row is None :
             raise KeyError(name)
-        return d['content']
+        return row.content
