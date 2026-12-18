@@ -582,7 +582,21 @@ database, for example to run an old survey again:</p>
 <p>The file contains the modules, questions, tasks, HITs, sets and documents
 of the survey.  Iterators appear expanded, and conditions in a normalized
 but equivalent form.  The script reads every file back the way the upload
-page does and reports any difference from the database.</p>
+page does and reports any difference from the database.  It also checks the
+file as described below.</p>
+</section>
+<section id="checking-a-survey-xml-file">
+<h3>Checking a survey XML file<a class="headerlink" href="#checking-a-survey-xml-file" title="Link to this heading">#</a></h3>
+<p>Before uploading a survey you can check it from the <code class="docutils literal notranslate"><span class="pre">src</span></code> directory:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="n">check_xml</span><span class="o">.</span><span class="n">py</span> <span class="n">SURVEY</span><span class="o">.</span><span class="n">xml</span>
+</pre></div>
+</div>
+<p>The script runs the upload on a throwaway database and reports every error
+that would make it fail.  It also warns about problems that only show up
+while workers take the survey, such as tasks with unknown modules,
+conditions on unknown questions or sets, and HIT exclusions separated by
+commas instead of spaces.  A failed upload does not change the current
+survey.</p>
 <p>Every MongoDB database that contains a survey becomes
 <code class="docutils literal notranslate"><span class="pre">data/DB_NAME.sqlite3</span></code> (name databases on the command line to convert
 only those).  Start Crowdsourcr with <code class="docutils literal notranslate"><span class="pre">--db_name=DB_NAME</span></code> to open a
@@ -688,6 +702,7 @@ the configuration for Google OAuth2 authentication.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#database">Database</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#converting-surveys-from-the-mongodb-version">Converting surveys from the MongoDB version</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#recreating-the-survey-xml">Recreating the survey XML</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#checking-a-survey-xml-file">Checking a survey XML file</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#security-notes">Security notes</a></li>

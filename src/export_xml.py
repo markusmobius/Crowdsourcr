@@ -19,6 +19,7 @@ import xml.etree.ElementTree as ET
 import jsonpickle
 
 import Settings
+import check_xml
 
 sys.path.insert(0, Settings.CONFIG_PATH)
 import app_config  # noqa: F401  (needed by models)
@@ -220,8 +221,6 @@ def build_xml(survey):
         document = _add(documents, 'document')
         _add(document, 'name', name)
         _add(document, 'content', content)
-    if not survey['documents']:
-        problems.append('the survey has no documents; the upload page requires at least one')
 
     tree = ET.ElementTree(root)
     ET.indent(tree, space='  ')
@@ -313,13 +312,17 @@ def main():
     for path in args.databases:
         name = os.path.splitext(os.path.basename(path))[0]
         out_path = os.path.join(args.out_dir or os.path.dirname(os.path.abspath(path)), name + '.xml')
+        warnings = []
         try:
             problems = export(path, out_path)
+            findings = check_xml.check(out_path)
+            problems += list(findings.lines(findings.errors, 'error'))
+            warnings = list(findings.lines(findings.warnings, 'warning'))
         except Exception as x:
             problems = ['FAILED: %s: %s' % (type(x).__name__, x)]
-        print('%s %s -> %s' % ('PROBLEM' if problems else 'OK     ', path, out_path))
-        for p in problems:
-            print('   ' + p)
+        print('%-8s %s -> %s' % ('PROBLEM' if problems else 'WARNING' if warnings else 'OK', path, out_path))
+        for line in problems + warnings:
+            print('   ' + line)
         failed = failed or bool(problems)
     sys.exit(1 if failed else 0)
 

@@ -13,6 +13,7 @@ import tornado.web
 from sqlalchemy import func, select
 
 import app_config
+import check_xml
 import database
 import export_xml
 import import_mongo
@@ -281,6 +282,30 @@ class CrowdsourcrTestCase(tornado.testing.AsyncHTTPTestCase):
             conn.execute(database.hits.update().values(invalid_retries=7))
         self.assertTrue(export_xml.differences(export_xml.survey_key(export_xml.load_survey(self.db_path)),
                                                export_xml.survey_key(export_xml.parse_xml(exported))))
+
+    def test_failed_upload_keeps_the_previous_survey(self):
+        self.login_admin()
+        self.upload_survey()
+        broken = SURVEY_XML.replace(b'<hit><hitid>h1</hitid><tasks>t1</tasks></hit>',
+                                    b'<hit><hitid>h1</hitid><tasks>t1</tasks></hit><hit><hitid>h1</hitid><tasks>t1</tasks></hit>')
+        self.assertIn('IntegrityError', json.loads(self.upload_survey(broken).body)['error'])
+        info = json.loads(self.request('GET', '/admin/info/').body)
+        self.assertEqual((info['hitinfo']['num_hits'], [e['event'] for e in info['events']]), (1, ['Uploaded: survey.xml']))
+
+    def test_check_xml_reports_problems_that_upload_or_workers_would_hit(self):
+        survey = SURVEY_XML.replace(b'<hit><hitid>h1</hitid><tasks>t1</tasks></hit>',
+                                    b'<hit><hitid>h1</hitid><tasks>t1 t9</tasks><exclusions>h2, h3</exclusions></hit>')
+        path = os.path.join(self.tmp.name, 'survey.xml')
+        with open(path, 'wb') as f:
+            f.write(survey)
+        findings = check_xml.check(path)
+        self.assertEqual(list(findings.errors.values()), [["HIT h1: 't9'"]])
+        self.assertEqual(findings.warnings['exclusions must be separated by spaces, not commas; these exclusions have no effect'],
+                         ["HIT h1: 'h2,'"])
+        self.assertEqual(findings.warnings['HIT excludes an unknown HIT'], ["HIT h1: 'h3'"])
+        with open(path, 'wb') as f:
+            f.write(SURVEY_XML.replace(b'</tasks>\n  <hits>', b'<task><content>x</content><taskid>t1</taskid><modules>about</modules></task></tasks>\n  <hits>'))
+        self.assertEqual(list(check_xml.check(path).errors.values()), [["'t1'"]])
 
 
 def test_processes_sharing_a_sqlite_file_do_not_lose_writes():

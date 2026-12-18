@@ -270,7 +270,23 @@ database, for example to run an old survey again:
 The file contains the modules, questions, tasks, HITs, sets and documents
 of the survey.  Iterators appear expanded, and conditions in a normalized
 but equivalent form.  The script reads every file back the way the upload
-page does and reports any difference from the database.
+page does and reports any difference from the database.  It also checks the
+file as described below.
+
+Checking a survey XML file
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Before uploading a survey you can check it from the ``src`` directory:
+::
+
+  python check_xml.py SURVEY.xml
+
+The script runs the upload on a throwaway database and reports every error
+that would make it fail.  It also warns about problems that only show up
+while workers take the survey, such as tasks with unknown modules,
+conditions on unknown questions or sets, and HIT exclusions separated by
+commas instead of spaces.  A failed upload does not change the current
+survey.
 
 Every MongoDB database that contains a survey becomes
 ``data/DB_NAME.sqlite3`` (name databases on the command line to convert
