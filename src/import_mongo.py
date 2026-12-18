@@ -12,6 +12,7 @@ conversion report lists every such change. Keep a mongodump of the original data
 """
 import argparse
 import datetime
+import logging
 import os
 import sys
 
@@ -256,6 +257,7 @@ def main():
     parser.add_argument('--out-dir', default=Settings.DATA_PATH, help='directory for the SQLite files (default: data/)')
     parser.add_argument('--overwrite', action='store_true', help='replace existing SQLite files')
     args = parser.parse_args()
+    logging.getLogger('pymongo').setLevel(logging.WARNING)
 
     try:
         import pymongo
