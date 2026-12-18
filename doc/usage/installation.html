@@ -559,6 +559,24 @@ copying the file.</p>
 <code class="docutils literal notranslate"><span class="pre">&quot;database_url&quot;</span></code> in the config file (or <code class="docutils literal notranslate"><span class="pre">--database_url</span></code>), for example
 <code class="docutils literal notranslate"><span class="pre">postgresql+psycopg://user:password&#64;localhost/crowdsourcr</span></code>, and install
 the matching driver (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">psycopg</span></code>).</p>
+<section id="converting-surveys-from-the-mongodb-version">
+<h3>Converting surveys from the MongoDB version<a class="headerlink" href="#converting-surveys-from-the-mongodb-version" title="Link to this heading">#</a></h3>
+<p>Crowdsourcr stored its data in MongoDB until 2026.  Surveys from that
+version can be converted while the old MongoDB server is running.  First
+make a complete backup with <code class="docutils literal notranslate"><span class="pre">mongodump</span> <span class="pre">--gzip</span> <span class="pre">--archive=FILE</span></code>.  Then run,
+from the <code class="docutils literal notranslate"><span class="pre">src</span></code> directory:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pip</span> <span class="n">install</span> <span class="n">pymongo</span>
+<span class="n">python</span> <span class="n">import_mongo</span><span class="o">.</span><span class="n">py</span> <span class="o">--</span><span class="n">mongo</span><span class="o">-</span><span class="n">url</span> <span class="n">mongodb</span><span class="p">:</span><span class="o">//</span><span class="mf">127.0.0.1</span><span class="p">:</span><span class="mi">27017</span>
+</pre></div>
+</div>
+<p>Every MongoDB database that contains a survey becomes
+<code class="docutils literal notranslate"><span class="pre">data/DB_NAME.sqlite3</span></code> (name databases on the command line to convert
+only those).  Start Crowdsourcr with <code class="docutils literal notranslate"><span class="pre">--db_name=DB_NAME</span></code> to open a
+converted survey, for example to download its data or bonus information;
+use <code class="docutils literal notranslate"><span class="pre">--make_payments=False</span></code> for old surveys.  Fields that older versions
+did not store are filled with the defaults Crowdsourcr uses, and the script
+reports every such change.</p>
+</section>
 </section>
 <section id="security-notes">
 <h2>Security notes<a class="headerlink" href="#security-notes" title="Link to this heading">#</a></h2>
@@ -653,7 +671,10 @@ the configuration for Google OAuth2 authentication.</p>
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#linux">Linux</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#windows">Windows</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#database">Database</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#database">Database</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#converting-surveys-from-the-mongodb-version">Converting surveys from the MongoDB version</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#security-notes">Security notes</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#google-configuration">Google configuration</a></li>
 </ul>

@@ -243,6 +243,26 @@ To use another database supported by SQLAlchemy, such as PostgreSQL, set
 ``postgresql+psycopg://user:password@localhost/crowdsourcr``, and install
 the matching driver (``pip install psycopg``).
 
+Converting surveys from the MongoDB version
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Crowdsourcr stored its data in MongoDB until 2026.  Surveys from that
+version can be converted while the old MongoDB server is running.  First
+make a complete backup with ``mongodump --gzip --archive=FILE``.  Then run,
+from the ``src`` directory:
+::
+
+  pip install pymongo
+  python import_mongo.py --mongo-url mongodb://127.0.0.1:27017
+
+Every MongoDB database that contains a survey becomes
+``data/DB_NAME.sqlite3`` (name databases on the command line to convert
+only those).  Start Crowdsourcr with ``--db_name=DB_NAME`` to open a
+converted survey, for example to download its data or bonus information;
+use ``--make_payments=False`` for old surveys.  Fields that older versions
+did not store are filled with the defaults Crowdsourcr uses, and the script
+reports every such change.
+
 Security notes
 --------------
 

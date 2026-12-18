@@ -14,6 +14,7 @@ from sqlalchemy import func, select
 
 import app_config
 import database
+import import_mongo
 from app import Application
 from controllers import CHITController
 from database import Database
@@ -209,6 +210,47 @@ class CrowdsourcrTestCase(tornado.testing.AsyncHTTPTestCase):
         info = json.loads(self.request('GET', '/admin/info/').body)
         self.assertEqual((info['hitinfo']['num_hits'], info['hitinfo']['num_completed_hits'], info['hitinfo']['num_completed_tasks']), (1, 0, 0))
         self.assertEqual([e['event'] for e in info['events']], ['Uploaded: survey.xml', 'Uploaded: survey.xml'])
+
+    def test_import_of_survey_from_old_mongodb_version(self):
+        class ObjectId(object):
+            def __init__(self, when):
+                self.generation_time = when.replace(tzinfo=datetime.timezone.utc)
+        when = datetime.datetime(2020, 5, 1, 12, 0)
+        question = {'varname' : 'summary', 'questiontext' : 'Summarize.', 'valuetype' : 'text', 'bonus' : None,
+                    'condition' : None, 'helptext' : None, 'options' : {}, 'content' : [], 'oldfield' : 1}
+        # documents as stored before 2021, without the fields added since then
+        legacy = {
+            'admin' : [{'email' : 'admin@example.com'}],
+            'ctypes' : [{'_id' : ObjectId(when), 'name' : 'about', 'header' : 'About', 'questions' : [question]}],
+            'ctasks' : [{'taskid' : 't1', 'content' : '<p>Hello</p>', 'modules' : ['about']}],
+            'chits' : [{'hitid' : 'h1', 'tasks' : ['t1'], 'exclusions' : [], 'num_completed_hits' : 1,
+                        'completed_hits' : [{'worker_id' : 'W1', 'turk_verify_code' : 'abcd'}]},
+                       {'hitid' : 'h2', 'tasks' : ['t1'], 'exclusions' : ['h1'], 'completed_hits' : []}],
+            'cresponses' : [{'hitid' : 'h1', 'taskid' : 't1', 'workerid' : 'W1', 'submitted' : when,
+                             'response' : [{'name' : 'about', 'responses' : [{'varname' : 'summary', 'response' : 'hello'}]}]}],
+            'events' : [{'_id' : ObjectId(when), 'event' : 'Uploaded: old.xml'}],
+            'mturkconnections' : [{'title' : 'Old run', 'hitpayment' : 0.5, 'bonus' : 1.0, 'hitid' : 'OLDHIT'}],
+            'paid_bonus' : [{'workerid' : 'W1', 'percent' : 0.5, 'amount' : 0.5, 'assignmentid' : 'A1'}],
+        }
+        counts, report = import_mongo.import_survey(legacy, self.db)
+        self.assertEqual((counts['hits'], counts['responses'], counts['completed_hits']), (2, 1, 1))
+        self.assertFalse([line for line in report.lines() if line.startswith('PROBLEM')])
+        self.assertIn('modules: dropped unknown question field \'oldfield\'', report.lines())
+
+        self.login_admin()
+        info = json.loads(self.request('GET', '/admin/info/').body)
+        self.assertEqual((info['hitinfo']['num_hits'], info['hitinfo']['num_completed_hits'], info['hitinfo']['num_completed_tasks']), (2, 1, 1))
+        self.assertEqual([e['event'] for e in info['events']], ['Uploaded: old.xml'])
+        self.assertEqual(self.request('GET', '/admin/tasks/t1').code, 200)
+        with zipfile.ZipFile(io.BytesIO(self.request('GET', '/admin/download/').body)) as zf:
+            self.assertIn('h1\tt1\tW1\tabout\tsummary\thello', zf.read('question_responses.tsv').decode('utf8').splitlines())
+        bonus = json.loads(self.request('GET', '/admin/bonusinfo/').body)
+        self.assertTrue(bonus['W1']['paid on mturk'])
+        self.assertEqual(bonus['Payment summary']['Title'], 'Old run')
+        self.assertEqual(self._app.chit_controller.get_next_chit_id(), 'h2')
+        self.assertTrue(CHITController.secret_code_matches(db=self.db, worker_id='W1', secret_code='abcd'))
+        with self.assertRaises(RuntimeError):
+            import_mongo.import_survey(legacy, self.db)
 
 
 def test_processes_sharing_a_sqlite_file_do_not_lose_writes():
