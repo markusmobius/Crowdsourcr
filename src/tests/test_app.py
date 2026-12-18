@@ -14,6 +14,7 @@ from sqlalchemy import func, select
 
 import app_config
 import database
+import export_xml
 import import_mongo
 from app import Application
 from controllers import CHITController
@@ -53,9 +54,16 @@ SURVEY_XML = b"""<xml>
 
 class CrowdsourcrTestCase(tornado.testing.AsyncHTTPTestCase):
     def get_app(self):
-        self.db = Database('sqlite://')
+        self.tmp = tempfile.TemporaryDirectory()
+        self.db_path = os.path.join(self.tmp.name, 'test.sqlite3')
+        self.db = Database('sqlite:///' + self.db_path)
         self.cookies = {}
         return Application(db=self.db)
+
+    def tearDown(self):
+        super().tearDown()
+        self.db.dispose()
+        self.tmp.cleanup()
 
     def insert(self, table, **values):
         with self.db.write() as conn:
@@ -251,6 +259,28 @@ class CrowdsourcrTestCase(tornado.testing.AsyncHTTPTestCase):
         self.assertTrue(CHITController.secret_code_matches(db=self.db, worker_id='W1', secret_code='abcd'))
         with self.assertRaises(RuntimeError):
             import_mongo.import_survey(legacy, self.db)
+
+    def test_exported_xml_recreates_the_uploaded_survey(self):
+        self.login_admin()
+        examples = os.path.join(os.path.dirname(__file__), '..', '..', 'examples')
+        for example in ('other examples/elaborate_conditional_tasks.xml', 'instructional examples/8_questions_with_validation.xml',
+                        'instructional examples/9_iterator_example.xml'):
+            with open(os.path.join(examples, example), 'rb') as f:
+                self.assertEqual(json.loads(self.upload_survey(f.read()).body), {'success' : True}, example)
+            exported = os.path.join(self.tmp.name, 'exported.xml')
+            self.assertEqual(export_xml.export(self.db_path, exported), [], example)
+            with open(exported, 'rb') as f:
+                exported_xml = f.read()
+            # uploading the exported file gives the same survey again
+            self.assertEqual(json.loads(self.upload_survey(exported_xml).body), {'success' : True}, example)
+            self.assertEqual(export_xml.export(self.db_path, exported), [], example)
+            with open(exported, 'rb') as f:
+                self.assertEqual(f.read(), exported_xml, example)
+
+        with self.db.write() as conn:
+            conn.execute(database.hits.update().values(invalid_retries=7))
+        self.assertTrue(export_xml.differences(export_xml.survey_key(export_xml.load_survey(self.db_path)),
+                                               export_xml.survey_key(export_xml.parse_xml(exported))))
 
 
 def test_processes_sharing_a_sqlite_file_do_not_lose_writes():

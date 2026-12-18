@@ -258,6 +258,20 @@ from the ``src`` directory:
 PyMongo 4.18 and newer cannot connect to MongoDB 4.2 or older, hence the
 version limit.
 
+Recreating the survey XML
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The uploaded XML file is not stored, but it can be rebuilt from a survey's
+database, for example to run an old survey again:
+::
+
+  python export_xml.py ../data/DB_NAME.sqlite3 --out-dir EXPORT_DIR
+
+The file contains the modules, questions, tasks, HITs, sets and documents
+of the survey.  Iterators appear expanded, and conditions in a normalized
+but equivalent form.  The script reads every file back the way the upload
+page does and reports any difference from the database.
+
 Every MongoDB database that contains a survey becomes
 ``data/DB_NAME.sqlite3`` (name databases on the command line to convert
 only those).  Start Crowdsourcr with ``--db_name=DB_NAME`` to open a

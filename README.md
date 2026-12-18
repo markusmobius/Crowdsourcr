@@ -22,7 +22,7 @@ python app.py                                      # add --environment=productio
 
 Then open `http://localhost:8080/admin/`. The full documentation (installation, running, admin panel and the XML survey format) is served by the app at `/doc/` and its source is in `doc_sphinx/`; rebuild `doc/` with `create_documentation.bat`.
 
-Surveys from the older MongoDB-based version can be converted with `src/import_mongo.py` (see "Converting surveys from the MongoDB version" in the installation docs).
+Surveys from the older MongoDB-based version can be converted with `src/import_mongo.py` (see "Converting surveys from the MongoDB version" in the installation docs), and `src/export_xml.py` recreates the XML file of a stored survey.
 
 To run the tests: `pip install pytest`, then `cd src` and `python -m pytest tests`.
 
