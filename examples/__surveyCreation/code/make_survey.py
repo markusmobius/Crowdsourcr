@@ -83,6 +83,8 @@ feedback_doc = XML.Document(name="feedback", content="")
 
 # read in data to create researcher tasks
 researcher_df = pd.read_csv(config.infile_path,sep='\t')
+# the researcher list contains some researchers more than once; each may only become one task
+researcher_df = researcher_df.drop_duplicates(subset=config.researcher_username)
 
 researcher_tasks = []
 researcher_docs = []

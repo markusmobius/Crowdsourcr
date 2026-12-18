@@ -323,8 +323,14 @@ async function uploadXML() {
     setVisible($id('upload-btn'), true);
     setVisible($id('upload-btn-loading'), false);
     if (result && result.success !== undefined) {
-        $id('xml-upload-success').textContent = "Successfully uploaded.";
-        setVisible($id('xml-upload-success'), true);
+        const message = $id('xml-upload-success');
+        message.textContent = "Successfully uploaded.";
+        for (const warning of result.warnings || []) {
+            const line = document.createElement('div');
+            line.textContent = 'Note: ' + warning;
+            message.append(line);
+        }
+        setVisible(message, true);
     } else {
         $id('xml-upload-error').textContent = result ? result.error : 'Upload failed.';
         setVisible($id('xml-upload-error'), true);

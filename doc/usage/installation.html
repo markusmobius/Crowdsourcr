@@ -593,10 +593,10 @@ file as described below.</p>
 </div>
 <p>The script runs the upload on a throwaway database and reports every error
 that would make it fail.  It also warns about problems that only show up
-while workers take the survey, such as tasks with unknown modules,
-conditions on unknown questions or sets, and HIT exclusions separated by
-commas instead of spaces.  A failed upload does not change the current
-survey.</p>
+while workers take the survey, such as tasks with unknown modules or
+conditions on unknown questions or sets, and lists problems the upload
+tolerates, such as duplicate definitions.  A failed upload does not change
+the current survey.</p>
 <p>Every MongoDB database that contains a survey becomes
 <code class="docutils literal notranslate"><span class="pre">data/DB_NAME.sqlite3</span></code> (name databases on the command line to convert
 only those).  Start Crowdsourcr with <code class="docutils literal notranslate"><span class="pre">--db_name=DB_NAME</span></code> to open a

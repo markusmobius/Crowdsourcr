@@ -999,7 +999,7 @@ Documents written for older Crowdsourcr versions that use <code class="docutils 
 <p>In this example, the three tasks 1 to 3 are assigned to three cHITs. This implies triple data entry which makes workers potentially eligible for a bonus payment (see <a class="reference internal" href="#bonus"><span class="std std-ref">Bonus</span></a> ).</p>
 <section id="exclusions">
 <h3>Exclusions<a class="headerlink" href="#exclusions" title="Link to this heading">#</a></h3>
-<p>Each cHIT may specify a set of exclusions, a whitespace separated list of other HIT IDs such that if a worker has completed any of the HITs listed as exclusions she may not complete the cHIT that listed those exclusions.
+<p>Each cHIT may specify a set of exclusions, a list of other HIT IDs such that if a worker has completed any of the HITs listed as exclusions she may not complete the cHIT that listed those exclusions.
 Perhaps an example would be most informative. Consider the following HITs:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&lt;</span><span class="n">hits</span><span class="o">&gt;</span>
   <span class="o">&lt;</span><span class="n">hit</span><span class="o">&gt;</span>
@@ -1021,6 +1021,13 @@ Perhaps an example would be most informative. Consider the following HITs:</p>
 </div>
 <p>In this case, a worker who first completes cHIT 2 may not then complete cHIT 1, since cHIT 1 excludes cHIT 2. However, since HIT 2 lists no exclusions, a worker who first completes HIT 1 would then be permitted to complete HIT 2.
 There is no enforcement that exclusions be symmetric.</p>
+<p>Lists of IDs (the <code class="docutils literal notranslate"><span class="pre">tasks</span></code> and <code class="docutils literal notranslate"><span class="pre">exclusions</span></code> of a cHIT, the <code class="docutils literal notranslate"><span class="pre">modules</span></code> of
+a task, the <code class="docutils literal notranslate"><span class="pre">taskid</span></code> of a task condition and the <code class="docutils literal notranslate"><span class="pre">members</span></code> of a set) may
+be separated by spaces, line breaks or commas.  If a task, cHIT or document
+is defined more than once with identical content, the copies are ignored; if
+the definitions differ, the upload fails.  The upload page lists such
+tolerated problems after a successful upload, and <code class="docutils literal notranslate"><span class="pre">src/check_xml.py</span></code> checks
+a survey file before uploading it (see <a class="reference internal" href="installation.html#installation"><span class="std std-ref">Installation</span></a>).</p>
 <p>Note: a worker who has already submitted an invalid cHIT (a cHIT that did not pass <a class="reference internal" href="#validation"><span class="std std-ref">cHIT Validation and Automatic Reassignments</span></a>) is excluded from all future cHITs.</p>
 </section>
 <section id="data-download">

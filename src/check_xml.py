@@ -59,10 +59,6 @@ def _matches(variable, names):
     return variable in names
 
 
-def _duplicates(values):
-    return sorted(v for v, n in collections.Counter(values).items() if n > 1)
-
-
 def check_references(modules, tasks, hits, sets, findings):
     module_vars = {m['name']: [q['varname'] for q in m['questions']] for m in modules}
     task_modules = {t['taskid']: t['modules'] for t in tasks}
@@ -120,12 +116,7 @@ def check_references(modules, tasks, hits, sets, findings):
             if taskid not in task_modules:
                 findings.error('HIT uses an unknown task (workers would get an error on this HIT)', '%s: %r' % (where, taskid))
         for excluded in h['exclusions']:
-            if excluded in hit_ids:
-                continue
-            if ',' in excluded:
-                findings.warn('exclusions must be separated by spaces, not commas; these exclusions have no effect',
-                              '%s: %r' % (where, excluded))
-            else:
+            if excluded not in hit_ids:
                 findings.warn('HIT excludes an unknown HIT', '%s: %r' % (where, excluded))
         for taskid, condition in zip(h['tasks'], h['taskconditions']):
             if condition:
@@ -154,16 +145,9 @@ def check(path):
     except Exception as x:
         findings.error('the file cannot be read', '%s: %s' % (type(x).__name__, x))
         return findings
-
-    for label, values in (('task', [t['taskid'] for t in tasks]), ('HIT', [h['hitid'] for h in hits])):
-        for value in _duplicates(values):
-            findings.error('%s id is defined more than once' % label, repr(value))
-    if xmltask.documents is not None:
-        names = [d.find('name').text.strip() for d in xmltask.documents.iter('document')]
-        for value in _duplicates(names):
-            findings.warn('document name is defined more than once; only the last one is used', repr(value))
-    if findings.errors:
-        return findings
+    for kind, details in xmltask.notes.items():
+        for detail in details:
+            findings.warn(kind, detail)
 
     db = Database('sqlite://')
     try:

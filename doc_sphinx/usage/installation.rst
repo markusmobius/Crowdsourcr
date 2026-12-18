@@ -283,10 +283,10 @@ Before uploading a survey you can check it from the ``src`` directory:
 
 The script runs the upload on a throwaway database and reports every error
 that would make it fail.  It also warns about problems that only show up
-while workers take the survey, such as tasks with unknown modules,
-conditions on unknown questions or sets, and HIT exclusions separated by
-commas instead of spaces.  A failed upload does not change the current
-survey.
+while workers take the survey, such as tasks with unknown modules or
+conditions on unknown questions or sets, and lists problems the upload
+tolerates, such as duplicate definitions.  A failed upload does not change
+the current survey.
 
 Every MongoDB database that contains a survey becomes
 ``data/DB_NAME.sqlite3`` (name databases on the command line to convert

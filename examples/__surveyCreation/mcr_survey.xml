@@ -1163,11 +1163,6 @@
 			<modules>researcher_site</modules>
 		</task>
 		<task>
-			<content>sdumais.html</content>
-			<taskid>sdumais</taskid>
-			<modules>researcher_site</modules>
-		</task>
-		<task>
 			<content>kevingao@microsoft.com.html</content>
 			<taskid>kevingao@microsoft.com</taskid>
 			<modules>researcher_site</modules>
@@ -1345,16 +1340,6 @@
 		<task>
 			<content>eldillon.html</content>
 			<taskid>eldillon</taskid>
-			<modules>researcher_site</modules>
-		</task>
-		<task>
-			<content>sdumais.html</content>
-			<taskid>sdumais</taskid>
-			<modules>researcher_site</modules>
-		</task>
-		<task>
-			<content>michaelf.html</content>
-			<taskid>michaelf</taskid>
 			<modules>researcher_site</modules>
 		</task>
 		<task>
@@ -4714,17 +4699,6 @@ You agree to immediately notify the research team of any incident or issue or un
                     <tbody> <tr><th scope="row">Name</th><td>Miro Dudík</td></tr><tr><th scope="row">Research areas</th><td>Medical, health and genomics, Artificial intelligence, Algorithms</td></tr><tr><th scope="row">Google Scholar search</th><td><a target="_blank" href="https://scholar.google.com/scholar?q=Miro+Dudík">Click here to open Google Scholar search for Miro Dudík in new tab</a></td></tr>"</tbody></table>]]></content>
 		</document>
 		<document>
-			<name>sdumais.html</name>
-			<content><![CDATA[<table class="table table-hover">
-                    <thead>
-                    <tr>
-                    <th scope="col"></th>
-                    <th scope="col">Researcher</th>
-                    </tr>
-                    </thead>
-                    <tbody> <tr><th scope="row">Name</th><td>Susan Dumais</td></tr><tr><th scope="row">Research areas</th><td>Human-computer interaction, Search and information retrieval, Artificial intelligence, Algorithms</td></tr><tr><th scope="row">Google Scholar search</th><td><a target="_blank" href="https://scholar.google.com/scholar?q=Susan+Dumais">Click here to open Google Scholar search for Susan Dumais in new tab</a></td></tr>"</tbody></table>]]></content>
-		</document>
-		<document>
 			<name>kevingao@microsoft.com.html</name>
 			<content><![CDATA[<table class="table table-hover">
                     <thead>
@@ -5119,28 +5093,6 @@ You agree to immediately notify the research team of any incident or issue or un
                     </tr>
                     </thead>
                     <tbody> <tr><th scope="row">Name</th><td>Eleanor Dillon</td></tr><tr><th scope="row">Research areas</th><td>Economics, Artificial intelligence, Social sciences</td></tr><tr><th scope="row">Google Scholar search</th><td><a target="_blank" href="https://scholar.google.com/scholar?q=Eleanor+Dillon">Click here to open Google Scholar search for Eleanor Dillon in new tab</a></td></tr>"</tbody></table>]]></content>
-		</document>
-		<document>
-			<name>sdumais.html</name>
-			<content><![CDATA[<table class="table table-hover">
-                    <thead>
-                    <tr>
-                    <th scope="col"></th>
-                    <th scope="col">Researcher</th>
-                    </tr>
-                    </thead>
-                    <tbody> <tr><th scope="row">Name</th><td>Susan Dumais</td></tr><tr><th scope="row">Research areas</th><td>Human-computer interaction, Search and information retrieval, Artificial intelligence, Algorithms</td></tr><tr><th scope="row">Google Scholar search</th><td><a target="_blank" href="https://scholar.google.com/scholar?q=Susan+Dumais">Click here to open Google Scholar search for Susan Dumais in new tab</a></td></tr>"</tbody></table>]]></content>
-		</document>
-		<document>
-			<name>michaelf.html</name>
-			<content><![CDATA[<table class="table table-hover">
-                    <thead>
-                    <tr>
-                    <th scope="col"></th>
-                    <th scope="col">Researcher</th>
-                    </tr>
-                    </thead>
-                    <tbody> <tr><th scope="row">Name</th><td>Michael Freedman</td></tr><tr><th scope="row">Research areas</th><td>Hardware and devices, Quantum computing</td></tr><tr><th scope="row">Google Scholar search</th><td><a target="_blank" href="https://scholar.google.com/scholar?q=Michael+Freedman">Click here to open Google Scholar search for Michael Freedman in new tab</a></td></tr>"</tbody></table>]]></content>
 		</document>
 		<document>
 			<name>fusi.html</name>

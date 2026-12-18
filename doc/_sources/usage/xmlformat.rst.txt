@@ -714,7 +714,7 @@ In this example, the three tasks 1 to 3 are assigned to three cHITs. This implie
 Exclusions
 +++++++++++++++
 
-Each cHIT may specify a set of exclusions, a whitespace separated list of other HIT IDs such that if a worker has completed any of the HITs listed as exclusions she may not complete the cHIT that listed those exclusions. 
+Each cHIT may specify a set of exclusions, a list of other HIT IDs such that if a worker has completed any of the HITs listed as exclusions she may not complete the cHIT that listed those exclusions. 
 Perhaps an example would be most informative. Consider the following HITs:
 
 ::
@@ -739,6 +739,14 @@ Perhaps an example would be most informative. Consider the following HITs:
 
 In this case, a worker who first completes cHIT 2 may not then complete cHIT 1, since cHIT 1 excludes cHIT 2. However, since HIT 2 lists no exclusions, a worker who first completes HIT 1 would then be permitted to complete HIT 2. 
 There is no enforcement that exclusions be symmetric.
+
+Lists of IDs (the ``tasks`` and ``exclusions`` of a cHIT, the ``modules`` of
+a task, the ``taskid`` of a task condition and the ``members`` of a set) may
+be separated by spaces, line breaks or commas.  If a task, cHIT or document
+is defined more than once with identical content, the copies are ignored; if
+the definitions differ, the upload fails.  The upload page lists such
+tolerated problems after a successful upload, and ``src/check_xml.py`` checks
+a survey file before uploading it (see :ref:`installation`).
 
 Note: a worker who has already submitted an invalid cHIT (a cHIT that did not pass :ref:`validation`) is excluded from all future cHITs.
 

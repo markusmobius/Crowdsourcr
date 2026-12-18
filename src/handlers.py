@@ -221,7 +221,10 @@ class XMLUploadHandler(BaseHandler):
             upload = self.request.files['file'][0]
             xmltask = self.xmltask_controller.xml_process(BytesIO(upload['body']))
             self.xmltask_controller.import_survey(xmltask, upload['filename'])
-            self.return_json({'success' : True})
+            result = {'success' : True}
+            if xmltask.note_lines() :
+                result['warnings'] = xmltask.note_lines()
+            self.return_json(result)
         except controllers.SurveyError as x :
             self.return_json({'error' : "Error: " + str(x)})
         except Exception as x :

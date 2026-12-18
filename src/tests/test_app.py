@@ -287,10 +287,29 @@ class CrowdsourcrTestCase(tornado.testing.AsyncHTTPTestCase):
         self.login_admin()
         self.upload_survey()
         broken = SURVEY_XML.replace(b'<hit><hitid>h1</hitid><tasks>t1</tasks></hit>',
-                                    b'<hit><hitid>h1</hitid><tasks>t1</tasks></hit><hit><hitid>h1</hitid><tasks>t1</tasks></hit>')
-        self.assertIn('IntegrityError', json.loads(self.upload_survey(broken).body)['error'])
+                                    b'<hit><hitid>h2</hitid><tasks>t1</tasks></hit><hit><hitid>h3</hitid><tasks>t1</tasks>'
+                                    b'<validsubmission><invalidRetries>x</invalidRetries></validsubmission></hit>')
+        self.assertEqual(json.loads(self.upload_survey(broken).body)['error'], 'ValueError: HIT h3: invalidRetries x is not an integer')
         info = json.loads(self.request('GET', '/admin/info/').body)
         self.assertEqual((info['hitinfo']['num_hits'], [e['event'] for e in info['events']]), (1, ['Uploaded: survey.xml']))
+        self.assertEqual(json.loads(self.request('GET', '/admin/hits/').body), {'ids' : ['h1']})
+
+    def test_upload_tolerates_commas_and_identical_duplicates(self):
+        self.login_admin()
+        survey = SURVEY_XML.replace(b'<hit><hitid>h1</hitid><tasks>t1</tasks></hit>',
+                                    b'<hit><hitid>h1</hitid><tasks>t1</tasks></hit><hit><hitid>h1</hitid><tasks>t1</tasks></hit>'
+                                    b'<hit><hitid>h2</hitid><tasks>t1,t1</tasks><exclusions>h1,\n h3</exclusions></hit>')
+        result = json.loads(self.upload_survey(survey).body)
+        self.assertEqual(result['warnings'], ['HITs defined more than once (identical copies ignored) (1: h1)',
+                                              'lists separated by commas (read as spaces) (1: HIT h2)'])
+        self.assertEqual(self._app.chit_controller.get_chit_by_id('h2').tasks, ['t1', 't1'])
+        self.assertEqual(self._app.chit_controller.get_chit_by_id('h2').exclusions, ['h1', 'h3'])
+        conflicting = SURVEY_XML.replace(b'<hit><hitid>h1</hitid><tasks>t1</tasks></hit>',
+                                         b'<hit><hitid>h1</hitid><tasks>t1</tasks></hit><hit><hitid>h1</hitid><tasks>t1 t1</tasks></hit>')
+        self.assertEqual(json.loads(self.upload_survey(conflicting).body)['error'],
+                         'ValueError: HIT h1 is defined more than once with different content.')
+        missing = SURVEY_XML.replace(b'<varname>link</varname>', b'')
+        self.assertEqual(json.loads(self.upload_survey(missing).body)['error'], 'ValueError: A question in module about has no <varname>.')
 
     def test_check_xml_reports_problems_that_upload_or_workers_would_hit(self):
         survey = SURVEY_XML.replace(b'<hit><hitid>h1</hitid><tasks>t1</tasks></hit>',
@@ -300,12 +319,12 @@ class CrowdsourcrTestCase(tornado.testing.AsyncHTTPTestCase):
             f.write(survey)
         findings = check_xml.check(path)
         self.assertEqual(list(findings.errors.values()), [["HIT h1: 't9'"]])
-        self.assertEqual(findings.warnings['exclusions must be separated by spaces, not commas; these exclusions have no effect'],
-                         ["HIT h1: 'h2,'"])
-        self.assertEqual(findings.warnings['HIT excludes an unknown HIT'], ["HIT h1: 'h3'"])
+        self.assertEqual(findings.warnings['lists separated by commas (read as spaces)'], ['HIT h1'])
+        self.assertEqual(findings.warnings['HIT excludes an unknown HIT'], ["HIT h1: 'h2'", "HIT h1: 'h3'"])
         with open(path, 'wb') as f:
             f.write(SURVEY_XML.replace(b'</tasks>\n  <hits>', b'<task><content>x</content><taskid>t1</taskid><modules>about</modules></task></tasks>\n  <hits>'))
-        self.assertEqual(list(check_xml.check(path).errors.values()), [["'t1'"]])
+        self.assertEqual(list(check_xml.check(path).errors.values()),
+                         [['ValueError: Task t1 is defined more than once with different content.']])
 
 
 def test_processes_sharing_a_sqlite_file_do_not_lose_writes():
