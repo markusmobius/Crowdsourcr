@@ -252,8 +252,11 @@ make a complete backup with ``mongodump --gzip --archive=FILE``.  Then run,
 from the ``src`` directory:
 ::
 
-  pip install pymongo
+  pip install "pymongo<4.18"
   python import_mongo.py --mongo-url mongodb://127.0.0.1:27017
+
+PyMongo 4.18 and newer cannot connect to MongoDB 4.2 or older, hence the
+version limit.
 
 Every MongoDB database that contains a survey becomes
 ``data/DB_NAME.sqlite3`` (name databases on the command line to convert

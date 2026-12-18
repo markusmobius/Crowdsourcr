@@ -3,7 +3,7 @@
 Each MongoDB database (one per survey, the old ``db_name``) becomes ``data/<db_name>.sqlite3``, which the app
 opens with ``--db_name=<db_name>``. Run from the src directory while the old MongoDB is running:
 
-    pip install pymongo
+    pip install "pymongo<4.18"   # PyMongo 4.18 and newer cannot connect to MongoDB 4.2 or older
     python import_mongo.py --mongo-url mongodb://127.0.0.1:27018              # all surveys
     python import_mongo.py --mongo-url mongodb://127.0.0.1:27018 NAME1 NAME2  # selected surveys
 
@@ -260,7 +260,7 @@ def main():
     try:
         import pymongo
     except ImportError:
-        sys.exit('pymongo is required for the conversion: pip install pymongo')
+        sys.exit('pymongo is required for the conversion: pip install "pymongo<4.18"')
     client = pymongo.MongoClient(args.mongo_url, serverSelectionTimeoutMS=5000)
     names = args.databases or [n for n in client.list_database_names()
                                if n not in SYSTEM_DATABASES and has_survey_data(client[n])]
