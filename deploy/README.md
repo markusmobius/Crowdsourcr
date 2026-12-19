@@ -1,7 +1,8 @@
 # Deploying on Ubuntu
 
-These files run Crowdsourcr as a systemd service behind nginx with HTTPS. They assume the repository is cloned to
-`/home/markusmobius/crowdsourcr` and runs as user `markusmobius`; adjust `crowdsourcr.service` otherwise.
+These files run Crowdsourcr as a systemd service behind nginx with HTTPS at `https://www.crowdsourcr.econlabs.org`.
+They assume the repository is cloned to `/home/markusmobius/crowdsourcr` and runs as user `markusmobius`; adjust
+`crowdsourcr.service` otherwise.
 
 1. Install Crowdsourcr into a virtual environment (`.venv`, which the service file expects):
 
@@ -37,17 +38,31 @@ These files run Crowdsourcr as a systemd service behind nginx with HTTPS. They a
    `config/`) or `--config=/absolute/path.json` to `ExecStart` in `/etc/systemd/system/crowdsourcr.service`,
    then run `sudo systemctl daemon-reload && sudo systemctl restart crowdsourcr`.
 
-3. Add nginx and HTTPS (replace `YOUR.DOMAIN` in `nginx-crowdsourcr.conf` first):
+3. Add nginx with HTTPS for `www.crowdsourcr.econlabs.org`. The domain must point to this server
+   (`dig +short www.crowdsourcr.econlabs.org` prints its IP) and ports 80 and 443 must be open
+   (`sudo ufw allow 'Nginx Full'` if ufw is active).
 
    ```bash
+   # get the certificate, answering Let's Encrypt through nginx's default site
+   sudo mkdir -p /var/www/html
+   sudo certbot certonly --webroot -w /var/www/html -d www.crowdsourcr.econlabs.org \
+        --deploy-hook "systemctl reload nginx"
+
+   # enable the Crowdsourcr site instead of the default site
    sudo cp deploy/nginx-crowdsourcr.conf /etc/nginx/sites-available/crowdsourcr
    sudo ln -s /etc/nginx/sites-available/crowdsourcr /etc/nginx/sites-enabled/
+   sudo rm -f /etc/nginx/sites-enabled/default
    sudo nginx -t && sudo systemctl reload nginx
-   sudo certbot --nginx --redirect -d YOUR.DOMAIN
+
+   # check
+   curl -I https://www.crowdsourcr.econlabs.org/admin/     # 200
+   curl -I http://www.crowdsourcr.econlabs.org/admin/      # 301 to https
+   sudo certbot renew --dry-run                            # automatic renewal works
    ```
 
-   Open ports 80 and 443 in the firewall and keep port 8080 closed to the outside. In the Google OAuth client,
-   register `https://YOUR.DOMAIN/admin/login/` (with the trailing slash) as a redirect URI.
+   Keep port 8080 closed to the outside (`sudo ufw deny 8080`). In the Google OAuth client, register
+   `https://www.crowdsourcr.econlabs.org/admin/login/` (with the trailing slash) as a redirect URI.
+   For another domain, replace `www.crowdsourcr.econlabs.org` in `nginx-crowdsourcr.conf` and in these commands.
 
 Updating: `git pull && .venv/bin/python -m pip install -r requirements.txt && sudo systemctl restart crowdsourcr`.
 Changes to `config/config.json`, such as switching `db_name` to another survey, also need a restart.
