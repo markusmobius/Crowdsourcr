@@ -283,6 +283,15 @@ class CrowdsourcrTestCase(tornado.testing.AsyncHTTPTestCase):
         self.assertTrue(export_xml.differences(export_xml.survey_key(export_xml.load_survey(self.db_path)),
                                                export_xml.survey_key(export_xml.parse_xml(exported))))
 
+    def test_documents_are_served_with_a_content_type_matching_their_name(self):
+        self.login_admin()
+        survey = SURVEY_XML.replace(b'</documents>', b'<document><name>style.css</name><content>p { color: red }</content></document></documents>')
+        self.assertEqual(json.loads(self.upload_survey(survey).body), {'success' : True})
+        css = self.request('GET', '/document/style.css')
+        self.assertEqual((css.code, css.headers['Content-Type'], css.body), (200, 'text/css; charset=UTF-8', b'p { color: red }'))
+        self.assertEqual(self.request('GET', '/document/doc1').headers['Content-Type'], 'text/html; charset=UTF-8')
+        self.assertEqual(self.request('GET', '/document/missing.css').code, 404)
+
     def test_failed_upload_keeps_the_previous_survey(self):
         self.login_admin()
         self.upload_survey()

@@ -6,6 +6,7 @@ import email.utils
 import functools
 import hmac
 import inspect
+import mimetypes
 import os
 import secrets
 import Settings
@@ -234,9 +235,16 @@ class XMLUploadHandler(BaseHandler):
 class DocumentViewHandler(BaseHandler):
     def get(self, name):
         try :
-            self.finish(self.cdocument_controller.get_document_by_name(name))
-        except :
+            content = self.cdocument_controller.get_document_by_name(name)
+        except KeyError :
             raise tornado.web.HTTPError(404)
+        # Documents can be stylesheets or scripts referenced by other documents (e.g. style.css);
+        # with nosniff the browser only uses them if the content type matches.
+        content_type = mimetypes.guess_type(name)[0] or 'text/html'
+        if content_type.startswith('text/') or content_type in ('application/javascript', 'application/json'):
+            content_type += '; charset=UTF-8'
+        self.set_header('Content-Type', content_type)
+        self.finish(content or '')
 
 class RecruitingBeginHandler(BaseHandler):
     @admin_required
