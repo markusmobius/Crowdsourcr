@@ -1,0 +1,19 @@
+# Runs Crowdsourcr as a service. Install with:
+#   sudo cp deploy/crowdsourcr.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now crowdsourcr
+# Adjust User and the paths if Crowdsourcr is not in /home/markusmobius/crowdsourcr.
+
+[Unit]
+Description=Crowdsourcr
+After=network.target
+
+[Service]
+User=markusmobius
+WorkingDirectory=/home/markusmobius/crowdsourcr/src
+ExecStart=/home/markusmobius/crowdsourcr/.venv/bin/python app.py
+UMask=0077
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

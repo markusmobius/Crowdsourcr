@@ -384,7 +384,10 @@ You can easily check your Python version by typing <code class="docutils literal
 <p>Modify the rst files under <code class="docutils literal notranslate"><span class="pre">doc_sphinx/usage</span></code> and then compile the new documentation by running the <code class="docutils literal notranslate"><span class="pre">create_documentation</span></code> file in root directory.</p>
 <section id="linux">
 <h2>Linux<a class="headerlink" href="#linux" title="Link to this heading">#</a></h2>
-<p>For this section, we will assume an Ubuntu installation.</p>
+<p>For this section, we will assume an Ubuntu installation.  The <code class="docutils literal notranslate"><span class="pre">deploy</span></code>
+directory contains a ready-made systemd service and nginx site with step by
+step instructions in <code class="docutils literal notranslate"><span class="pre">deploy/README.md</span></code>; the rest of this section describes
+the older daemon-based setup.</p>
 <p>To set up Crowdsourcr, copy <code class="docutils literal notranslate"><span class="pre">config/config_example.json</span></code>
 to <code class="docutils literal notranslate"><span class="pre">config/MY_CONFIG_FILENAME.json</span></code> (choose <code class="docutils literal notranslate"><span class="pre">config.json</span></code> if you do not want to specify the config filename during startup) and modify the settings.  Crowdsourcr
 uses Google OAuth2 for authentication, so you need to get Google

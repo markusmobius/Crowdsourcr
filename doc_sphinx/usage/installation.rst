@@ -40,7 +40,10 @@ Modify the rst files under ``doc_sphinx/usage`` and then compile the new documen
 Linux
 -----
 
-For this section, we will assume an Ubuntu installation.
+For this section, we will assume an Ubuntu installation.  The ``deploy``
+directory contains a ready-made systemd service and nginx site with step by
+step instructions in ``deploy/README.md``; the rest of this section describes
+the older daemon-based setup.
 
 To set up Crowdsourcr, copy ``config/config_example.json``
 to ``config/MY_CONFIG_FILENAME.json`` (choose ``config.json`` if you do not want to specify the config filename during startup) and modify the settings.  Crowdsourcr

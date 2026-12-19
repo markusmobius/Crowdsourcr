@@ -1,0 +1,44 @@
+# Deploying on Ubuntu
+
+These files run Crowdsourcr as a systemd service behind nginx with HTTPS. They assume the repository is cloned to
+`/home/markusmobius/crowdsourcr` and runs as user `markusmobius`; adjust `crowdsourcr.service` otherwise.
+
+1. Install Crowdsourcr:
+
+   ```bash
+   sudo apt install git python3 python3-venv python3-pip nginx certbot python3-certbot-nginx sqlite3
+   git clone https://github.com/markusmobius/Crowdsourcr.git ~/crowdsourcr
+   cd ~/crowdsourcr
+   python3 -m venv .venv
+   .venv/bin/python -m pip install -r requirements.txt
+   install -m 600 config/config_example.json config/config.json   # then edit it
+   ```
+
+   If `python3 -m venv` creates an environment without pip, install the versioned package as well, for example
+   `sudo apt install python3.12-venv`, delete `.venv` and create it again.
+
+2. Start the service:
+
+   ```bash
+   sudo cp deploy/crowdsourcr.service /etc/systemd/system/
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now crowdsourcr
+   curl -fsS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/admin/    # 200
+   ```
+
+   Logs: `sudo journalctl -u crowdsourcr -n 50 --no-pager`.
+
+3. Add nginx and HTTPS (replace `YOUR.DOMAIN` in `nginx-crowdsourcr.conf` first):
+
+   ```bash
+   sudo cp deploy/nginx-crowdsourcr.conf /etc/nginx/sites-available/crowdsourcr
+   sudo ln -s /etc/nginx/sites-available/crowdsourcr /etc/nginx/sites-enabled/
+   sudo nginx -t && sudo systemctl reload nginx
+   sudo certbot --nginx --redirect -d YOUR.DOMAIN
+   ```
+
+   Open ports 80 and 443 in the firewall and keep port 8080 closed to the outside. In the Google OAuth client,
+   register `https://YOUR.DOMAIN/admin/login/` (with the trailing slash) as a redirect URI.
+
+Updating: `git pull && .venv/bin/python -m pip install -r requirements.txt && sudo systemctl restart crowdsourcr`.
+Changes to `config/config.json`, such as switching `db_name` to another survey, also need a restart.
