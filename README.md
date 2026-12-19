@@ -14,17 +14,18 @@ Crowdsourcr is a Python 3 tool to create surveys programmatically and run them i
 Crowdsourcr needs Python 3.10+. Data is stored with SQLAlchemy in a SQLite file under `data/` (no database server needed). The frontend uses Bootstrap 5 and plain JavaScript (no jQuery).
 
 ```
-pip install -r requirements.txt
+python3 -m venv .venv                              # on Ubuntu first: sudo apt install python3-venv
+.venv/bin/python -m pip install -r requirements.txt     # Windows: .venv\Scripts\python -m pip ...
 cp config/config_example.json config/config.json   # add Google OAuth, AWS keys and superadmins
 cd src
-python app.py                                      # add --environment=production for live MTurk
+../.venv/bin/python app.py                         # add --environment=production for live MTurk
 ```
 
 Then open `http://localhost:8080/admin/`. For a production setup on Ubuntu (systemd service behind nginx with HTTPS) see [deploy/README.md](deploy/README.md). The full documentation (installation, running, admin panel and the XML survey format) is served by the app at `/doc/` and its source is in `doc_sphinx/`; rebuild `doc/` with `create_documentation.bat`.
 
 Surveys from the older MongoDB-based version can be converted with `src/import_mongo.py` (see "Converting surveys from the MongoDB version" in the installation docs), and `src/export_xml.py` recreates the XML file of a stored survey. `src/check_xml.py` checks a survey XML file before uploading it.
 
-To run the tests: `pip install pytest`, then `cd src` and `python -m pytest tests`.
+To run the tests: `.venv/bin/python -m pip install pytest`, then `cd src` and `../.venv/bin/python -m pytest tests`.
 
 ## History
 

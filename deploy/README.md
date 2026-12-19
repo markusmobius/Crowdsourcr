@@ -3,19 +3,24 @@
 These files run Crowdsourcr as a systemd service behind nginx with HTTPS. They assume the repository is cloned to
 `/home/markusmobius/crowdsourcr` and runs as user `markusmobius`; adjust `crowdsourcr.service` otherwise.
 
-1. Install Crowdsourcr:
+1. Install Crowdsourcr into a virtual environment (`.venv`, which the service file expects):
 
    ```bash
-   sudo apt install git python3 python3-venv python3-pip nginx certbot python3-certbot-nginx sqlite3
+   sudo apt update
+   sudo apt install git python3 python3-venv python3-pip nginx certbot python3-certbot-nginx sqlite3 \
+        "python$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])')-venv"
    git clone https://github.com/markusmobius/Crowdsourcr.git ~/crowdsourcr
    cd ~/crowdsourcr
    python3 -m venv .venv
+   .venv/bin/python -m pip --version            # must print a version
+   .venv/bin/python -m pip install --upgrade pip
    .venv/bin/python -m pip install -r requirements.txt
    install -m 600 config/config_example.json config/config.json   # then edit it
    ```
 
-   If `python3 -m venv` creates an environment without pip, install the versioned package as well, for example
-   `sudo apt install python3.12-venv`, delete `.venv` and create it again.
+   If `pip --version` reports `No module named pip`, the venv packages were missing when `.venv` was created:
+   run `rm -rf .venv` and create it again. There is no need to activate the environment; everything uses
+   `.venv/bin/python` directly (`source .venv/bin/activate` makes plain `python` use it in a shell).
 
 2. Start the service:
 
