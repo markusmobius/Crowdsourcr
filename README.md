@@ -21,6 +21,8 @@ cd src
 ../.venv/bin/python app.py                         # add --environment=production for live MTurk
 ```
 
+To use another config file, start with `--config=NAME.json` (a file in `config/`) or `--config=/absolute/path.json`; options such as `--port`, `--db_name` and `--environment` override the file.
+
 Then open `http://localhost:8080/admin/`. For a production setup on Ubuntu (systemd service behind nginx with HTTPS) see [deploy/README.md](deploy/README.md). The full documentation (installation, running, admin panel and the XML survey format) is served by the app at `/doc/` and its source is in `doc_sphinx/`; rebuild `doc/` with `create_documentation.bat`.
 
 Surveys from the older MongoDB-based version can be converted with `src/import_mongo.py` (see "Converting surveys from the MongoDB version" in the installation docs), and `src/export_xml.py` recreates the XML file of a stored survey. `src/check_xml.py` checks a survey XML file before uploading it.

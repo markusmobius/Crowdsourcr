@@ -33,6 +33,10 @@ These files run Crowdsourcr as a systemd service behind nginx with HTTPS. They a
 
    Logs: `sudo journalctl -u crowdsourcr -n 50 --no-pager`.
 
+   The service uses `config/config.json`. To use another config file, add `--config=NAME.json` (a file in
+   `config/`) or `--config=/absolute/path.json` to `ExecStart` in `/etc/systemd/system/crowdsourcr.service`,
+   then run `sudo systemctl daemon-reload && sudo systemctl restart crowdsourcr`.
+
 3. Add nginx and HTTPS (replace `YOUR.DOMAIN` in `nginx-crowdsourcr.conf` first):
 
    ```bash

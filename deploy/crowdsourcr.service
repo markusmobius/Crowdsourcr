@@ -2,6 +2,7 @@
 #   sudo cp deploy/crowdsourcr.service /etc/systemd/system/
 #   sudo systemctl daemon-reload && sudo systemctl enable --now crowdsourcr
 # Adjust User and the paths if Crowdsourcr is not in /home/markusmobius/crowdsourcr.
+# To use another config file than config/config.json, append --config=NAME.json to ExecStart.
 
 [Unit]
 Description=Crowdsourcr
